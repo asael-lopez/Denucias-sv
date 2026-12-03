@@ -1,0 +1,70 @@
+@model SistemasDenuncias.ViewModels.AdminMiCuentaViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Mi cuenta";
+    ViewData["Active"] = "cuenta";
+}
+@section Styles {
+  <link rel="stylesheet" href="/css/admin-mi-cuenta.css">
+}
+<main class="admin-main admin-mi-cuenta-page">
+  <div class="admin-heading">
+    <div>
+      <p class="eyebrow">SEGURIDAD</p>
+      <h1 class="title title-1">Mi cuenta</h1>
+      <p>Datos y contraseña del administrador.</p>
+    </div>
+  </div>
+  <div class="admin-account-grid">
+    <section class="card admin-account-details">
+      <div class="admin-account-profile">
+        <span class="admin-account-avatar">@User.Iniciales()</span>
+        <div>
+          <h2 class="title title-2">@Model.NombreCompleto</h2>
+          <p>Administrador del sistema</p>
+        </div>
+      </div>
+      <dl class="admin-account-data">
+        <div><dt>DUI</dt><dd>@Model.Dui</dd></div>
+        @if (!string.IsNullOrEmpty(Model.Categoria))
+        {
+          <div><dt>Área asignada</dt><dd>@Model.Categoria</dd></div>
+        }
+        else
+        {
+          <div><dt>Acceso</dt><dd>Administración general</dd></div>
+        }
+      </dl>
+    </section>
+
+    <section class="card admin-password-card">
+      <div class="admin-password-heading">
+        <h2 class="title title-2">Cambiar contraseña</h2>
+        <p>Usa una contraseña segura de entre 12 y 72 caracteres.</p>
+      </div>
+      @if (!string.IsNullOrEmpty(Model.Exito))
+      {
+        <p class="notice notice-success" role="status">@Model.Exito</p>
+      }
+      @if (!string.IsNullOrEmpty(Model.Error))
+      {
+        <p class="notice notice-error" role="alert">@Model.Error</p>
+      }
+      <form class="admin-password-form" asp-controller="Admin" asp-action="CambiarMiPassword" method="post" autocomplete="off">
+        <label class="field">
+          <span>Contraseña actual</span>
+          <div class="input-wrap"><input type="password" name="actual" autocomplete="current-password" maxlength="72" required></div>
+        </label>
+        <label class="field">
+          <span>Nueva contraseña</span>
+          <div class="input-wrap"><input type="password" name="nueva" minlength="12" maxlength="72" autocomplete="new-password" required></div>
+        </label>
+        <label class="field">
+          <span>Confirmar contraseña</span>
+          <div class="input-wrap"><input type="password" name="confirmar" minlength="12" maxlength="72" autocomplete="new-password" required></div>
+        </label>
+        <button type="submit" class="btn btn-primary">Cambiar contraseña</button>
+      </form>
+    </section>
+  </div>
+</main>

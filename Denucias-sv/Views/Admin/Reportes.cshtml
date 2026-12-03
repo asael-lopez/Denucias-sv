@@ -1,0 +1,165 @@
+@model SistemasDenuncias.ViewModels.ReportesViewModel
+@using SistemasDenuncias.Models
+@{
+  Layout = "_AdminLayout"; ViewData["Active"] = "reportes";
+  ViewData["Title"] = "Reportes";
+
+  // Porcentajes reales (0 si aún no hay denuncias).
+  int Pct(int parte, int total) => total == 0 ? 0 : (int)Math.Round(parte * 100.0 / total);
+  var total = Model.Estadisticas.Total;
+
+  // Clase de color de la barra según el estado.
+  string Relleno(string estado) => estado switch
+  {
+    EstadosDenuncia.Finalizado => "fill-green",
+    EstadosDenuncia.EnProceso => "fill-orange",
+    EstadosDenuncia.Recibido or EstadosDenuncia.EnviadoAlcaldia => "fill-blue",
+    _ => "fill-gray"
+  };
+
+  // Datos para las gráficas (se serializan a JSON y los consume wwwroot/js/charts.js).
+  var datosGraficas = new
+  {
+    semana = new { etiquetas = Model.Semana.Etiquetas, recibidas = Model.Semana.Recibidas, finalizadas = Model.Semana.Finalizadas },
+    mes = new { etiquetas = Model.Mes.Etiquetas, recibidas = Model.Mes.Recibidas, finalizadas = Model.Mes.Finalizadas },
+    anio = new { etiquetas = Model.Anio.Etiquetas, recibidas = Model.Anio.Recibidas, finalizadas = Model.Anio.Finalizadas },
+    tipos = new { etiquetas = Model.TiposEtiquetas, valores = Model.TiposValores }
+  };
+}
+@section Styles {
+  <link rel="stylesheet" href="/css/admin-reportes.css">
+}
+<!-- ===== Contenido principal ===== -->
+    <main class="admin-main">
+
+      <!-- Encabezado -->
+      <div class="admin-heading">
+        <div>
+          <p class="eyebrow">ESTADÍSTICAS</p>
+          <h1 class="title title-1">Reportes</h1>
+          <p>Evolución de denuncias ciudadanas por período.</p>
+        </div>
+
+        <!-- Selector de rango -->
+        <div class="report-tabs" role="tablist">
+          <button type="button" class="active" data-period="week" role="tab" aria-selected="true">Semanal</button>
+          <button type="button" data-period="month" role="tab" aria-selected="false">Mensual</button>
+          <button type="button" data-period="year" role="tab" aria-selected="false">Anual</button>
+        </div>
+      </div>
+
+      <!-- KPIs rápidos -->
+      <div class="report-kpis">
+        <article class="kpi-card card">
+          <div class="kpi-icon">
+            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h6"/></svg>
+          </div>
+          <div>
+            <small>Total registradas</small>
+            <strong>@total</strong>
+            <p>denuncias en el sistema</p>
+          </div>
+        </article>
+        <article class="kpi-card card">
+          <div class="kpi-icon kpi-icon--success">
+            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+          </div>
+          <div>
+            <small>Finalizadas</small>
+            <strong>@Model.Estadisticas.Finalizadas</strong>
+            <p>@Pct(Model.Estadisticas.Finalizadas, total)% del total</p>
+          </div>
+        </article>
+        <article class="kpi-card card">
+          <div class="kpi-icon kpi-icon--warning">
+            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg>
+          </div>
+          <div>
+            <small>En proceso</small>
+            <strong>@Model.Estadisticas.EnProceso</strong>
+            <p>@Pct(Model.Estadisticas.EnProceso, total)% del total</p>
+          </div>
+        </article>
+        <article class="kpi-card card">
+          <div class="kpi-icon kpi-icon--danger">
+            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z"/><path d="M12 9v5M12 18h.01"/></svg>
+          </div>
+          <div>
+            <small>Súper urgentes</small>
+            <strong>@Model.Estadisticas.SuperUrgentes</strong>
+            <p>@Pct(Model.Estadisticas.SuperUrgentes, total)% del total</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Gráfica principal — barras por período -->
+      <section class="card chart-card" id="chart-main">
+        <div class="chart-header">
+          <div>
+            <h2 class="title title-2" data-chart-title>Denuncias por día</h2>
+            <p data-chart-subtitle>Últimos 7 días</p>
+          </div>
+          <div class="chart-legend">
+            <span><i style="background:var(--blue)"></i>Recibidas</span>
+            <span><i style="background:var(--green)"></i>Finalizadas</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="mainChart" aria-label="Gráfica de barras de denuncias" role="img"></canvas>
+        </div>
+      </section>
+
+      <!-- Segunda fila: por tipo + por estado -->
+      <div class="report-row2">
+
+        <!-- Gráfica por tipo de incidente -->
+        <section class="card chart-card" id="chart-types">
+          <div class="chart-header">
+            <div>
+              <h2 class="title title-2">Por tipo de incidente</h2>
+              <p>Distribución de las denuncias registradas.</p>
+            </div>
+          </div>
+          <div class="chart-wrap chart-wrap--short">
+            <canvas id="typeChart" aria-label="Gráfica de barras por tipo" role="img"></canvas>
+          </div>
+        </section>
+
+        <!-- Distribución por estado -->
+        <section class="card chart-card" id="chart-status">
+          <div class="chart-header">
+            <div>
+              <h2 class="title title-2">Por estado</h2>
+              <p>Distribución actual</p>
+            </div>
+          </div>
+          <div class="status-bars">
+            @foreach (var estado in Model.Estados)
+            {
+              <div class="status-bar-row">
+                <div class="status-bar-label">
+                  <span>@estado.Estado</span>
+                  <span>@estado.Cantidad · @estado.Porcentaje%</span>
+                </div>
+                <div class="status-bar-track">
+                  <div class="status-bar-fill @Relleno(estado.Estado)" style="width:@(estado.Porcentaje)%"></div>
+                </div>
+              </div>
+            }
+            @if (!Model.Estados.Any())
+            {
+              <p>Sin datos todavía.</p>
+            }
+          </div>
+        </section>
+
+      </div>
+
+      <script type="application/json" id="reportes-datos">@Json.Serialize(datosGraficas)</script>
+
+    </main>
+
+@section Scripts {
+  <script src="~/lib/chartjs/chart.umd.min.js"></script>
+  <script src="~/js/charts.js"></script>
+}

@@ -1,0 +1,320 @@
+@model SistemasDenuncias.Models.Denuncia
+@using SistemasDenuncias.Helpers
+@using SistemasDenuncias.Models
+@{
+  Layout = "_AdminLayout";
+  ViewData["Active"] = "denuncias";
+  ViewData["Title"] = "Detalle de denuncia";
+
+  // Evidencia más reciente cargada en la denuncia.
+  var evidencia = Model.Evidencias.OrderByDescending(x => x.FechaCreacion).FirstOrDefault();
+
+  // Coordenadas en formato invariante (punto decimal) para el mapa y Google Maps.
+  var tieneUbicacion = Model.Latitud.HasValue && Model.Longitud.HasValue;
+  var latTexto = Model.Latitud?.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
+  var lngTexto = Model.Longitud?.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
+  var rutaGoogleMaps = tieneUbicacion
+      ? $"https://www.google.com/maps/dir/?api=1&destination={latTexto},{lngTexto}"
+      : null;
+
+  // Iniciales del ciudadano (una o dos letras) para el avatar.
+  var iniciales = "";
+  var nombreCiudadano = Model.Ciudadano?.NombreCompleto;
+  if (!string.IsNullOrWhiteSpace(nombreCiudadano))
+  {
+    var partes = nombreCiudadano.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    iniciales = partes.Length >= 2
+      ? (partes[0][0].ToString() + partes[1][0].ToString())
+      : partes[0].Substring(0, Math.Min(2, partes[0].Length));
+  }
+
+  // Color del punto del historial según el estado alcanzado.
+  string ClaseHistorial(string estado) => estado switch
+  {
+    EstadosDenuncia.Finalizado => "green",
+    EstadosDenuncia.Negada => "orange",
+    EstadosDenuncia.Duplicada => "gray",
+    _ => "blue"
+  };
+}
+@section Styles {
+  <link rel="stylesheet" href="/lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/admin-detalle.css">
+}
+<!-- ===== Contenido ===== -->
+    <main class="admin-main">
+
+      <!-- Encabezado -->
+      <div class="detail-top">
+        <a class="back-link" href="/admin-denuncias">← Volver a denuncias</a>
+        <div class="heading-row">
+          <div>
+            <p class="eyebrow">DETALLE DE DENUNCIA</p>
+            <h1 class="title title-1">@Model.Ticket</h1>
+            <p>@Model.FechaCreacion.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</p>
+          </div>
+          <div>
+            <span class="badge"><i></i><span>@Model.Prioridad</span></span>
+            <span class="badge"><i></i><span>@Model.Estado</span></span>
+          </div>
+        </div>
+        @if (TempData["Exito"] is string exito)
+        {
+          <p class="notice notice-success" role="status">@exito</p>
+        }
+        @if (TempData["Error"] is string errorTemp)
+        {
+          <p class="notice notice-error" role="alert">@errorTemp</p>
+        }
+        @if (TempData["Aviso"] is string aviso)
+        {
+          <p class="notice notice-warning" role="status">
+            @aviso
+            @if (TempData["AvisoDuplicados"] is int parId)
+            {
+              <a href="/admin-duplicados?par=@parId">Ver comparación</a>
+            }
+          </p>
+        }
+      </div>
+
+      <!-- Rejilla principal -->
+      <div class="detail-grid">
+
+        <!-- Columna principal -->
+        <div class="detail-content">
+
+          <!-- Evidencia -->
+          <section class="card evidence">
+            <div class="section-heading">
+              <h2 class="title title-2">Evidencia y descripción</h2>
+              <span class="badge badge-gray">@Model.Categoria</span>
+            </div>
+            @if (evidencia != null)
+            {
+              <img src="/evidencias/@evidencia.Id" alt="Evidencia del reporte">
+            }
+            <p>@Model.Descripcion</p>
+          </section>
+
+          <!-- Ubicación -->
+          <section class="card location-card">
+            <h2 class="title title-2">Ubicación</h2>
+
+            <div class="location-line">
+              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span>
+                <strong>@Model.Direccion</strong>
+                <small>@(string.IsNullOrWhiteSpace(Model.Referencia) ? "Sin referencia adicional" : Model.Referencia)</small>
+              </span>
+              @if (rutaGoogleMaps != null)
+              {
+                <a class="location-route" href="@rutaGoogleMaps" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h3a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3"/></svg>
+                  Abrir ruta
+                </a>
+              }
+            </div>
+
+            @if (tieneUbicacion)
+            {
+              <div class="map-view leaflet-map case-location-map"
+                   data-lat="@latTexto"
+                   data-lng="@lngTexto"
+                   role="region" aria-label="Mapa de ubicación de la denuncia">
+                <div class="map-zoom">
+                  <button type="button" data-map-zoom-in aria-label="Acercar mapa">+</button>
+                  <button type="button" data-map-zoom-out aria-label="Alejar mapa">−</button>
+                </div>
+              </div>
+              <small class="location-coordinate-note">
+                Coordenadas @(Model.CoordenadaAproximada ? "aproximadas" : "exactas"): @latTexto, @lngTexto
+              </small>
+            }
+            else
+            {
+              <small class="location-coordinate-note">Este reporte no tiene coordenadas registradas.</small>
+            }
+          </section>
+
+          <!-- Historial de cambios -->
+          <section class="card history">
+            <h2 class="title title-2">Historial de cambios</h2>
+
+            <div>
+              @if (Model.Historial.Any())
+              {
+                foreach (var entrada in Model.Historial.OrderByDescending(x => x.FechaCambio))
+                {
+                  <div>
+                    <span class="history-dot @ClaseHistorial(entrada.EstadoNuevo)"></span>
+                    <p>
+                      <strong>@entrada.EstadoNuevo</strong>
+                      @if (!string.IsNullOrWhiteSpace(entrada.Mensaje))
+                      {
+                        <small>@entrada.Mensaje</small>
+                      }
+                      <small>@entrada.FechaCambio.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</small>
+                    </p>
+                  </div>
+                }
+              }
+              else
+              {
+                <p><small>Sin cambios registrados.</small></p>
+              }
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Columna lateral -->
+        <aside class="detail-sidebar">
+
+          <!-- Datos del ciudadano -->
+          <section class="card citizen-data">
+            <h2 class="title title-2">Datos del ciudadano</h2>
+            <div class="person-row">
+              <span class="avatar">@iniciales</span>
+              <div>
+                <strong>@(string.IsNullOrWhiteSpace(nombreCiudadano) ? "Reporte administrativo" : nombreCiudadano)</strong>
+                <small>Cuenta local</small>
+              </div>
+            </div>
+            <dl>
+              <div><dt>DUI</dt><dd>@(string.IsNullOrWhiteSpace(Model.Ciudadano?.Dui) ? "—" : Model.Ciudadano!.Dui)</dd></div>
+              <div><dt>Correo</dt><dd>@(string.IsNullOrWhiteSpace(Model.Ciudadano?.Correo) ? "—" : Model.Ciudadano!.Correo)</dd></div>
+              <div><dt>Fecha del reporte</dt><dd>@Model.FechaCreacion.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</dd></div>
+            </dl>
+          </section>
+
+          <!-- Gestión del caso -->
+          <section class="card management">
+            <h2 class="title title-2">Gestión del caso</h2>
+
+            <label class="field select-field">
+              <span>Prioridad</span>
+              <div class="input-wrap">
+                <select data-admin-case-priority>
+                  @foreach (var prioridad in PrioridadesDenuncia.Todas)
+                  {
+                    <option value="@prioridad" selected="@(prioridad == Model.Prioridad)">@prioridad</option>
+                  }
+                </select>
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </label>
+
+            <label class="field select-field">
+              <span>Estado</span>
+              <div class="input-wrap">
+                <select data-admin-case-status>
+                  @foreach (var estado in EstadosDenuncia.Todos)
+                  {
+                    <option value="@estado" selected="@(estado == Model.Estado)">@estado</option>
+                  }
+                </select>
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </label>
+
+            <div class="divider"></div>
+
+            <label class="field select-field">
+              <span>Departamento destino</span>
+              <div class="input-wrap">
+                <select data-admin-case-department>
+                  <option value="">Sin asignar</option>
+                  <option selected="@(Model.Departamento == "Mantenimiento Vial")">Mantenimiento Vial</option>
+                  <option selected="@(Model.Departamento == "Desechos sólidos")">Desechos sólidos</option>
+                  <option selected="@(Model.Departamento == "Alumbrado público")">Alumbrado público</option>
+                  <option selected="@(Model.Departamento == "Chapoda y Áreas Verdes")">Chapoda y Áreas Verdes</option>
+                </select>
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </div>
+            </label>
+
+            <label class="field">
+              <span>Resultado de la atención</span>
+              <textarea data-admin-case-result maxlength="500" placeholder="Describe qué se resolvió">@Model.Resultado</textarea>
+            </label>
+
+            <p class="notice notice-error" data-admin-case-error role="alert" hidden></p>
+
+            <a class="btn btn-secondary full" href="/admin-detalle/@Model.Id/pdf">
+              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Descargar PDF</span>
+            </a>
+
+            @if (User.IsInRole(Roles.AdminGeneral) || User.IsInRole(Roles.AdminArea))
+            {
+              var puedeGestionar = Model.Estado != EstadosDenuncia.Negada &&
+                                   Model.Estado != EstadosDenuncia.Duplicada &&
+                                   Model.Estado != EstadosDenuncia.Finalizado;
+              var categoriaUsuario = User.FindFirst("categoria")?.Value;
+              var categoriaPermitida = User.IsInRole(Roles.AdminGeneral) ||
+                                       string.Equals(categoriaUsuario, Model.Categoria, StringComparison.OrdinalIgnoreCase);
+              if (puedeGestionar && categoriaPermitida)
+              {
+                <form asp-controller="Admin" asp-action="EnviarADuplicados" asp-route-id="@Model.Id" method="post">
+                  <button type="submit" class="btn btn-secondary full">
+                    <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                    <span>Enviar a duplicados</span>
+                  </button>
+                </form>
+                <button type="button" class="btn btn-danger full" data-open-denial>
+                  <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                  <span>Negar denuncia</span>
+                </button>
+              }
+            }
+
+            <button type="button" class="btn btn-primary full" data-derive-case>
+              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V7l8-4 8 4v14M9 21v-4h6v4"/><path d="M8 9h1M15 9h1M8 13h1M15 13h1"/></svg>
+              <span>Derivar a Alcaldía</span>
+            </button>
+            <button type="button" class="btn btn-secondary full" data-save-case><span>Guardar cambios</span></button>
+
+            <p class="notification-hint">
+              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <span>Los cambios se guardan en el servidor y aparecen en el seguimiento ciudadano.</span>
+            </p>
+          </section>
+
+        </aside>
+
+      </div>
+
+    </main>
+
+@{
+  var negarVm = ViewBag.NegarVm as NegarDenunciaViewModel ?? new NegarDenunciaViewModel();
+  var abrirModalNegacion = ViewBag.AbrirModalNegacion as bool? == true;
+}
+<div class="denial-modal" data-denial-modal role="dialog" aria-modal="true" aria-labelledby="denial-title" hidden>
+  <div class="denial-backdrop" data-close-denial></div>
+  <div class="denial-dialog" role="document">
+    <button type="button" class="denial-close" data-close-denial aria-label="Cerrar">×</button>
+    <h2 id="denial-title" class="title title-2">Negar denuncia</h2>
+    <form asp-controller="Admin" asp-action="NegarDenuncia" asp-route-id="@Model.Id" method="post">
+      <label class="field">
+        <span>Motivo de la negación</span>
+        <textarea name="Motivo" maxlength="500" minlength="10" required>@negarVm.Motivo</textarea>
+        <span asp-validation-for="@negarVm.Motivo" class="text-danger"></span>
+      </label>
+      <p class="notice notice-warning">El ciudadano será notificado con este motivo. Esta acción no se puede deshacer.</p>
+      <div class="denial-actions">
+        <button type="button" class="btn btn-secondary" data-close-denial>Cancelar</button>
+        <button type="submit" class="btn btn-danger">Confirmar negación</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+@section Scripts {
+  @Html.AntiForgeryToken()
+  <script src="~/lib/leaflet/leaflet.js"></script>
+  <script src="~/js/maps.js"></script>
+  <script src="~/js/denuncias-servidor.js"></script>
+  <span data-abrir-modal-negacion="@(abrirModalNegacion ? "true" : "false")" hidden></span>
+}

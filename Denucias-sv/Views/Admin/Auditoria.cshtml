@@ -1,0 +1,37 @@
+@model SistemasDenuncias.ViewModels.AuditoriaViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Auditoría";
+    ViewData["Active"] = "auditoria";
+}
+<main class="admin-main">
+  <div class="admin-heading">
+    <div>
+      <p class="eyebrow">REGISTRO DE ACTIVIDAD</p>
+      <h1 class="title title-1">Auditoría</h1>
+      <p>@Model.Total eventos registrados</p>
+    </div>
+  </div>
+  <section class="card">
+    @foreach (var evento in Model.Eventos)
+    {
+      <article>
+        <strong>@evento.Accion</strong>
+        <span>@evento.Entidad @evento.EntidadId</span>
+        <span>@evento.FechaUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC</span>
+      </article>
+    }
+  </section>
+  @{
+    var paginas = (int)Math.Ceiling(Model.Total / (double)Model.Tamano);
+  }
+  @if (paginas > 1)
+  {
+    <nav class="pagination">
+      @for (var pagina = 1; pagina <= paginas; pagina++)
+      {
+        <a class="btn btn-secondary" href="/admin-auditoria?pagina=@pagina&tamano=@Model.Tamano">@pagina</a>
+      }
+    </nav>
+  }
+</main>

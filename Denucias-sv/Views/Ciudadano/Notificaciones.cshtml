@@ -1,0 +1,57 @@
+@model SistemasDenuncias.ViewModels.NotificacionesViewModel
+@using SistemasDenuncias.Helpers
+@{ ViewData["Nav"] = "mis"; ViewData["Title"] = "Notificaciones"; }
+
+<main class="citizen-main">
+  <div class="page-heading">
+    <p class="eyebrow">ACTUALIZACIONES</p>
+    <h1 class="title title-1">Notificaciones</h1>
+  </div>
+
+  @if (TempData["Exito"] is string exito)
+  {
+    <p class="notice notice-success" role="status">@exito</p>
+  }
+
+  <form asp-controller="Ciudadano" asp-action="MarcarTodasLeidas" method="post">
+    <button type="submit" class="btn btn-secondary">Marcar todas como leídas</button>
+  </form>
+
+  <section class="card" style="margin-top:16px;padding:20px;">
+    @if (!Model.Elementos.Any())
+    {
+      <p>No tienes notificaciones.</p>
+    }
+    else
+    {
+      @foreach (var notificacion in Model.Elementos)
+      {
+        <article style="border-bottom:1px solid var(--line);padding:14px 0;">
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <strong>@notificacion.Titulo</strong>
+            @if (!notificacion.Leida)
+            {
+              <span class="badge badge-blue">Nueva</span>
+            }
+          </div>
+          <p>@notificacion.Mensaje</p>
+          <small>@notificacion.Fecha.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</small>
+          <div style="margin-top:8px;">
+            <a class="btn btn-ghost" href="/notificaciones/@notificacion.Id/abrir">Abrir</a>
+          </div>
+        </article>
+      }
+
+      var totalPaginas = (int)Math.Ceiling(Model.Paginacion.Total / (double)Model.Paginacion.Tamano);
+      if (totalPaginas > 1)
+      {
+        <nav style="display:flex;gap:8px;margin-top:16px;">
+          @for (var pagina = 1; pagina <= totalPaginas; pagina++)
+          {
+            <a class="btn btn-secondary" href="/notificaciones?pagina=@pagina">@pagina</a>
+          }
+        </nav>
+      }
+    }
+  </section>
+</main>

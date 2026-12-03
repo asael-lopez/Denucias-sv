@@ -1,0 +1,18 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Error";
+    ViewData["Css"] = "index";
+}
+<main class="auth-page">
+  <section class="auth-panel">
+    <div class="auth-card">
+      <h1 class="title title-1">Ocurrió un error inesperado</h1>
+      <p>No pudimos completar la solicitud. Inténtalo nuevamente.</p>
+      @if (Context.Request.Query["correlationId"].Count > 0)
+      {
+        <p><strong>CorrelationId:</strong> @Context.Request.Query["correlationId"].ToString()</p>
+      }
+      <a class="btn btn-primary" href="/">Volver al inicio</a>
+    </div>
+  </section>
+</main>

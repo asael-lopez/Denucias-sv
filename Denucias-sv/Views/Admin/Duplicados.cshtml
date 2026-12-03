@@ -1,0 +1,107 @@
+@model SistemasDenuncias.ViewModels.DuplicadosViewModel
+@{ Layout = "_AdminLayout"; ViewData["Active"] = "duplicados"; }
+@{ ViewData["Title"] = "Posibles duplicados"; }
+@section Styles {
+  <link rel="stylesheet" href="/css/admin-duplicados.css">
+}
+<!-- ===== Contenido ===== -->
+    <main class="admin-main">
+
+      <!-- Encabezado -->
+      <div class="admin-heading">
+        <div>
+          <p class="eyebrow">REVISIÓN DE CASOS</p>
+          <h1 class="title title-1">Posibles duplicados</h1>
+          <p>Compara los reportes y decide si corresponden al mismo incidente.</p>
+        </div>
+        <span class="badge badge-gray"><i></i>@Model.Pendientes pendientes</span>
+      </div>
+
+      @if (TempData["Exito"] is string exito)
+      {
+        <div class="notice notice-success" role="status">@exito</div>
+      }
+      @if (TempData["Aviso"] is string aviso)
+      {
+        <div class="notice notice-warning" role="status">@aviso</div>
+      }
+
+      @if (Model.Par == null || Model.Reporte1 == null || Model.Reporte2 == null)
+      {
+        <section class="card" style="padding: 32px; text-align: center;">
+          <h2 class="title title-2">No hay posibles duplicados pendientes</h2>
+          <p>Todos los posibles pares han sido revisados.</p>
+        </section>
+      }
+      else
+      {
+        <!-- Nota de coincidencia -->
+        <div class="comparison-note">
+          <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z"/><path d="M12 9v5M12 18h.01"/></svg>
+          <span><strong>Coincidencia @Model.NivelCoincidencia (@Model.Puntaje%)</strong> · Misma categoría y ubicaciones a menos de @((int)Math.Round(Model.DistanciaMetros)) metros.</span>
+        </div>
+
+        <section class="compare-grid">
+          <article class="compare-card card">
+            <div class="compare-tag">Reporte 1</div>
+            @if (!string.IsNullOrWhiteSpace(Model.Reporte1.FotoEvidencia))
+            {
+              <div class="compare-image"><img src="@Model.Reporte1.FotoEvidencia" alt="Evidencia de @Model.Reporte1.Ticket"></div>
+            }
+            <div class="compare-body">
+              <div>
+                <h2 class="title title-2">@Model.Reporte1.Ticket</h2>
+                <span class="badge">@Model.Reporte1.Prioridad</span>
+              </div>
+              <dl>
+                <div><dt>Tipo</dt><dd>@Model.Reporte1.Categoria</dd></div>
+                <div><dt>Fecha</dt><dd>@Model.Reporte1.FechaRelativa</dd></div>
+                <div><dt>Ubicación</dt><dd>@Model.Reporte1.Direccion</dd></div>
+                <div><dt>Distancia</dt><dd>Referencia</dd></div>
+              </dl>
+              <p>@Model.Reporte1.Descripcion</p>
+            </div>
+          </article>
+
+          <article class="compare-card card">
+            <div class="compare-tag">Reporte 2</div>
+            @if (!string.IsNullOrWhiteSpace(Model.Reporte2.FotoEvidencia))
+            {
+              <div class="compare-image"><img src="@Model.Reporte2.FotoEvidencia" alt="Evidencia de @Model.Reporte2.Ticket"></div>
+            }
+            <div class="compare-body">
+              <div>
+                <h2 class="title title-2">@Model.Reporte2.Ticket</h2>
+                <span class="badge">@Model.Reporte2.Prioridad</span>
+              </div>
+              <dl>
+                <div><dt>Tipo</dt><dd>@Model.Reporte2.Categoria</dd></div>
+                <div><dt>Fecha</dt><dd>@Model.Reporte2.FechaRelativa</dd></div>
+                <div><dt>Ubicación</dt><dd>@Model.Reporte2.Direccion</dd></div>
+                <div><dt>Distancia</dt><dd>@((int)Math.Round(Model.DistanciaMetros)) metros</dd></div>
+              </dl>
+              <p>@Model.Reporte2.Descripcion</p>
+            </div>
+          </article>
+        </section>
+
+        <div class="compare-actions card">
+          <div>
+            <strong>¿Estos reportes corresponden al mismo incidente?</strong>
+            <span>Esta acción quedará registrada en el historial.</span>
+          </div>
+          <form asp-controller="Admin" asp-action="MantenerSeparadas" method="post">
+            <input type="hidden" name="parId" value="@Model.Par.Id">
+            <button type="submit" class="btn btn-secondary">Mantener separadas</button>
+          </form>
+          <form asp-controller="Admin" asp-action="MarcarComoDuplicado" method="post">
+            <input type="hidden" name="parId" value="@Model.Par.Id">
+            <button type="submit" class="btn btn-primary">
+              <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              <span>Marcar como duplicado</span>
+            </button>
+          </form>
+        </div>
+      }
+
+    </main>

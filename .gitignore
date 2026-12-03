@@ -1,7 +1,23 @@
+# ===== Compilados .NET =====
 bin/
 obj/
+
+# ===== Entorno de desarrollo (IDE) =====
 .vs/
+.idea/
 *.user
 *.suo
+
+# ===== Secretos y configuración local (NUNCA subir) =====
 appsettings.Development.json
 secrets.json
+.env
+.env.*
+
+# ===== Registros =====
+logs/
+*.log
+
+# ===== Evidencias subidas por los usuarios en tiempo de ejecución =====
+Denucias-sv/wwwroot/uploads/denuncias/*
+!Denucias-sv/wwwroot/uploads/denuncias/.gitkeep

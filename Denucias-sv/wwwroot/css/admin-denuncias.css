@@ -1,0 +1,203 @@
+.admin-denuncias-page .back-link {
+  display: inline-flex;
+  margin-bottom: 24px;
+}
+
+.admin-denuncias-page .page-heading {
+  margin-bottom: 24px;
+}
+
+.admin-denuncias-page .admin-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.7fr) repeat(3, minmax(130px, 1fr)) minmax(150px, 1.05fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.admin-denuncias-page .admin-filters input,
+.admin-denuncias-page .admin-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1px solid var(--line-dark);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.admin-denuncias-page .admin-filters input:focus,
+.admin-denuncias-page .admin-filters select:focus {
+  border-color: var(--blue);
+  outline: 3px solid rgba(47, 111, 222, .12);
+}
+
+.admin-denuncias-page .admin-filters .btn {
+  min-height: 48px;
+  padding: 0 17px;
+}
+
+.admin-denuncias-list {
+  overflow: hidden;
+}
+
+.admin-denuncias-page .denuncia-fila {
+  display: grid;
+  grid-template-columns: minmax(145px, 1.2fr) minmax(90px, .75fr) minmax(180px, 1.6fr) minmax(95px, .8fr) minmax(135px, 1.1fr) minmax(145px, 1.15fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 70px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.admin-denuncias-page .denuncia-fila:last-of-type {
+  border-bottom: 0;
+}
+
+.admin-denuncias-page .denuncia-fila:hover {
+  background: var(--bg);
+}
+
+.admin-denuncias-page .denuncia-fila > * {
+  min-width: 0;
+}
+
+.admin-denuncias-page .denuncia-fila > strong {
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+
+.admin-denuncias-page .denuncia-fila > span {
+  overflow-wrap: anywhere;
+}
+
+.admin-denuncias-page .denuncia-fila .btn {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.admin-denuncias-empty {
+  padding: 22px;
+  text-align: center;
+}
+
+.admin-denuncias-page .pagination {
+  border-top: 1px solid var(--line);
+}
+
+.admin-denuncias-page .pagination > div {
+  display: flex;
+  gap: 6px;
+}
+
+.admin-denuncias-page .pagination a {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.admin-denuncias-page .pagination a.active {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--on-color);
+}
+
+@media (max-width: 1250px) {
+  .admin-denuncias-page .admin-filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .admin-denuncias-page .admin-filters input[type="search"] {
+    grid-column: span 2;
+  }
+
+  .admin-denuncias-page .denuncia-fila {
+    grid-template-columns: minmax(130px, 1fr) minmax(85px, .7fr) minmax(150px, 1.4fr) minmax(90px, .8fr);
+  }
+
+  .admin-denuncias-page .denuncia-fila > :nth-child(3) {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 700px) {
+  .admin-denuncias-page .page-heading {
+    margin-bottom: 20px;
+  }
+
+  .admin-denuncias-page .admin-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-denuncias-page .admin-filters input[type="search"] {
+    grid-column: 1 / -1;
+  }
+
+  .admin-denuncias-page .admin-filters input[type="date"] {
+    grid-column: 1 / -1;
+  }
+
+  .admin-denuncias-page .admin-filters .btn {
+    width: 100%;
+    padding: 0 10px;
+  }
+
+  .admin-denuncias-page .denuncia-fila {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "ticket action"
+      "category priority"
+      "address address"
+      "status status"
+      "date date";
+    gap: 8px 12px;
+    padding: 15px;
+  }
+
+  .admin-denuncias-page .denuncia-fila > :nth-child(1) {
+    grid-area: ticket;
+  }
+
+  .admin-denuncias-page .denuncia-fila > :nth-child(2) {
+    grid-area: category;
+  }
+
+  .admin-denuncias-page .denuncia-fila > :nth-child(3) {
+    grid-area: address;
+  }
+
+  .admin-denuncias-page .denuncia-fila > :nth-child(4) {
+    grid-area: priority;
+  }
+
+  .admin-denuncias-page .denuncia-fila > :nth-child(5) {
+    grid-area: status;
+  }
+
+  .admin-denuncias-page .denuncia-fila > :nth-child(6) {
+    grid-area: date;
+  }
+
+  .admin-denuncias-page .denuncia-fila > :nth-child(7) {
+    grid-area: action;
+  }
+
+  .admin-denuncias-page .pagination {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+  }
+}
