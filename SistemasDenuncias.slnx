@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Denucias-sv/">
+    <Project Path="Denucias-sv/SistemasDenuncias.csproj" />
+  </Folder>
+  <Project Path="SistemasDenuncias.Tests/SistemasDenuncias.Tests.csproj" />
+</Solution>

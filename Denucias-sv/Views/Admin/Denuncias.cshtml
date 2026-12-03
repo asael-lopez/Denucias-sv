@@ -1,0 +1,92 @@
+@model SistemasDenuncias.ViewModels.ListaDenunciasViewModel
+@using SistemasDenuncias.Helpers
+@using SistemasDenuncias.Models
+@{
+  Layout = "_AdminLayout"; ViewData["Active"] = "denuncias"; ViewData["Title"] = "Denuncias";
+
+  var totalPaginas = (int)Math.Ceiling(Model.Paginacion.Total / (double)Model.Paginacion.Tamano);
+  if (totalPaginas < 1) totalPaginas = 1;
+
+  // Cadena de consulta que conserva los filtros al paginar.
+  var filtros = new List<string>();
+  if (!string.IsNullOrWhiteSpace(Model.Busqueda)) filtros.Add("busqueda=" + Uri.EscapeDataString(Model.Busqueda));
+  if (!string.IsNullOrWhiteSpace(Model.Estado)) filtros.Add("estado=" + Uri.EscapeDataString(Model.Estado));
+  if (!string.IsNullOrWhiteSpace(Model.Categoria)) filtros.Add("categoria=" + Uri.EscapeDataString(Model.Categoria));
+  if (!string.IsNullOrWhiteSpace(Model.Prioridad)) filtros.Add("prioridad=" + Uri.EscapeDataString(Model.Prioridad));
+  if (Model.Fecha.HasValue) filtros.Add("fecha=" + Model.Fecha.Value.ToString("yyyy-MM-dd"));
+  var queryFiltros = filtros.Count > 0 ? string.Join("&", filtros) + "&" : "";
+}
+@section Styles {
+  <link rel="stylesheet" href="/css/admin-denuncias.css">
+}
+<main class="admin-main admin-denuncias-page">
+  <div class="page-heading">
+    <p class="eyebrow">GESTIÓN DE CASOS</p>
+    <h1 class="title title-1">Denuncias</h1>
+  </div>
+  <form method="get" action="/admin-denuncias" class="admin-filters">
+    <input type="search" name="busqueda" value="@Model.Busqueda" placeholder="Buscar ticket, dirección o descripción">
+    <select name="estado">
+      <option value="">Todos los estados</option>
+      @foreach (var estado in EstadosDenuncia.Todos)
+      {
+        <option value="@estado" selected="@(estado == Model.Estado)">@estado</option>
+      }
+    </select>
+    <select name="categoria">
+      <option value="">Todos los tipos</option>
+      @foreach (var categoria in CategoriasDenuncia.Todas)
+      {
+        <option value="@categoria" selected="@(categoria == Model.Categoria)">@categoria</option>
+      }
+    </select>
+    <select name="prioridad">
+      <option value="">Todas las prioridades</option>
+      @foreach (var prioridad in PrioridadesDenuncia.Todas)
+      {
+        <option value="@prioridad" selected="@(prioridad == Model.Prioridad)">@prioridad</option>
+      }
+    </select>
+    <input type="date" name="fecha" value="@(Model.Fecha?.ToString("yyyy-MM-dd"))" aria-label="Filtrar por fecha">
+    <button class="btn btn-secondary" type="submit">Filtrar</button>
+    <a class="btn btn-secondary" href="/admin-denuncias">Limpiar</a>
+  </form>
+  <section class="card admin-denuncias-list">
+    @foreach (var denuncia in Model.Denuncias)
+    {
+      <article class="denuncia-fila">
+        <strong>@denuncia.Ticket</strong>
+        <span>@denuncia.Categoria</span>
+        <span>@denuncia.Direccion</span>
+        <span>@denuncia.Prioridad</span>
+        <span>@denuncia.Estado</span>
+        <span>@denuncia.FechaCreacion.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</span>
+        <a class="btn btn-secondary" href="/admin-detalle/@denuncia.Id">Ver</a>
+      </article>
+    }
+    @if (!Model.Denuncias.Any())
+    {
+      <p class="admin-denuncias-empty">No hay denuncias que coincidan con los filtros.</p>
+    }
+    @if (totalPaginas > 1)
+    {
+      <nav class="pagination">
+        <span>Página @Model.Paginacion.Pagina de @totalPaginas (@Model.Paginacion.Total denuncias)</span>
+        <div>
+          @if (Model.Paginacion.Pagina > 1)
+          {
+            <a class="btn btn-secondary" href="/admin-denuncias?@(queryFiltros)pagina=@(Model.Paginacion.Pagina - 1)&tamano=@Model.Paginacion.Tamano">‹</a>
+          }
+          @for (var pagina = 1; pagina <= totalPaginas; pagina++)
+          {
+            <a class="btn btn-secondary @(pagina == Model.Paginacion.Pagina ? "active" : "")" href="/admin-denuncias?@(queryFiltros)pagina=@pagina&tamano=@Model.Paginacion.Tamano">@pagina</a>
+          }
+          @if (Model.Paginacion.Pagina < totalPaginas)
+          {
+            <a class="btn btn-secondary" href="/admin-denuncias?@(queryFiltros)pagina=@(Model.Paginacion.Pagina + 1)&tamano=@Model.Paginacion.Tamano">›</a>
+          }
+        </div>
+      </nav>
+    }
+  </section>
+</main>

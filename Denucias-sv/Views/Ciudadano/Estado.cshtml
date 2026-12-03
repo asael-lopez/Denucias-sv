@@ -1,0 +1,162 @@
+@model SistemasDenuncias.Models.Denuncia
+@using SistemasDenuncias.Helpers
+@{
+  ViewData["Nav"] = "mis";
+  ViewData["Title"] = "Seguimiento del ticket";
+  var evidencia = Model.Evidencias.OrderByDescending(x => x.FechaCreacion).FirstOrDefault();
+  var tieneUbicacion = Model.Latitud.HasValue && Model.Longitud.HasValue;
+  var latTexto = Model.Latitud?.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
+  var lngTexto = Model.Longitud?.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
+}
+@section Styles {
+  <link rel="stylesheet" href="/lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/estado.css">
+}
+<main class="citizen-main">
+
+    <!-- ===== Encabezado del ticket ===== -->
+    <div class="page-heading status-heading">
+      <a class="back-link" href="/home">← Volver al inicio</a>
+      <p class="eyebrow">DETALLE DEL TICKET</p>
+      <div class="heading-row">
+        <div>
+          <h1 class="title title-1">@Model.Ticket</h1>
+          <p>Creado el @Model.FechaCreacion.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+          @{
+            var estadoVisible = Model.Estado == EstadosDenuncia.Duplicada &&
+                                Model.DenunciaPrincipal != null
+                ? Model.DenunciaPrincipal.Estado
+                : Model.Estado;
+          }
+          @if (estadoVisible == EstadosDenuncia.Negada)
+          {
+            <span class="badge badge-red"><i></i><span>@estadoVisible</span></span>
+          }
+          else if (estadoVisible == EstadosDenuncia.Duplicada)
+          {
+            <span class="badge badge-gray"><i></i><span>@estadoVisible</span></span>
+          }
+          else
+          {
+            <span class="badge"><i></i><span>@estadoVisible</span></span>
+          }
+          <a class="btn btn-secondary" href="/ticket/@Uri.EscapeDataString(Model.Ticket)/pdf">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Descargar PDF</span>
+          </a>
+        </div>
+
+        @if (Model.Estado == EstadosDenuncia.Negada)
+        {
+          <div class="notice notice-error" role="alert">
+            <strong>Denuncia negada</strong>
+            <p>@Model.MotivoNegacion</p>
+            @if (Model.FechaNegacion.HasValue)
+            {
+              <small>Fecha: @Model.FechaNegacion.Value.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</small>
+            }
+          </div>
+        }
+        else if (Model.Estado == EstadosDenuncia.Duplicada && Model.DenunciaPrincipal != null)
+        {
+          <div class="notice notice-warning" role="status">
+            <strong>Reporte vinculado</strong>
+            @if (Model.DenunciaPrincipal.CiudadanoId == User.UsuarioId())
+            {
+              <p>
+                Tu reporte fue vinculado al caso
+                <a href="/estado/@Uri.EscapeDataString(Model.DenunciaPrincipal.Ticket)">@Model.DenunciaPrincipal.Ticket</a>,
+                cuyo estado actual es @Model.DenunciaPrincipal.Estado.
+              </p>
+            }
+            else
+            {
+              <p>Tu reporte fue vinculado al caso @Model.DenunciaPrincipal.Ticket.</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- ===== Seguimiento y detalle ===== -->
+    <div class="status-layout">
+
+      <!-- Línea de tiempo -->
+      <section class="card tracking">
+        <h2 class="title title-2">Seguimiento del caso</h2>
+        <p>Consulta cada avance de tu denuncia.</p>
+
+        <div class="timeline">
+          @foreach (var evento in Model.Historial.OrderBy(x => x.FechaCambio))
+          {
+            <div>
+              <strong>@(string.IsNullOrWhiteSpace(evento.EstadoNuevo) ? "Registrada" : evento.EstadoNuevo)</strong>
+              <p>@evento.Mensaje</p>
+              <small>@evento.FechaCambio.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</small>
+            </div>
+          }
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Resultado))
+        {
+          <div class="notice notice-success">
+            <strong>Resultado de la atención</strong>
+            <p>@Model.Resultado</p>
+          </div>
+        }
+      </section>
+
+      <!-- Detalle del caso -->
+      <aside class="card case-detail">
+        <div class="case-image">
+          @if (evidencia != null)
+          {
+            <img src="/evidencias/@evidencia.Id" alt="Fotografía de la denuncia">
+          }
+          else
+          {
+            <div class="img-fallback" role="img" aria-label="Sin fotografía adjunta"></div>
+          }
+        </div>
+        <h2 class="title title-3">@Model.Categoria</h2>
+        <p>@Model.Descripcion</p>
+
+        <div class="location-line">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span>
+            <strong>Ubicación</strong>
+            <small>@Model.Direccion</small>
+          </span>
+        </div>
+
+        @if (tieneUbicacion)
+        {
+          <div class="map-view leaflet-map case-location-map"
+               data-lat="@latTexto"
+               data-lng="@lngTexto"
+               role="region" aria-label="Mapa de ubicación de la denuncia">
+            <div class="map-zoom">
+              <button type="button" data-map-zoom-in aria-label="Acercar mapa">+</button>
+              <button type="button" data-map-zoom-out aria-label="Alejar mapa">−</button>
+            </div>
+          </div>
+          <small class="location-coordinate-note">
+            Coordenadas @(Model.CoordenadaAproximada ? "aproximadas" : "exactas"):
+            @latTexto, @lngTexto
+          </small>
+        }
+        else
+        {
+          <small class="location-coordinate-note">Este reporte no tiene coordenadas registradas.</small>
+        }
+      </aside>
+
+    </div>
+
+  </main>
+
+@section Scripts {
+  <script src="~/lib/leaflet/leaflet.js"></script>
+  <script src="~/js/maps.js"></script>
+}
