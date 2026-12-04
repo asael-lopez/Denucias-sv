@@ -5,7 +5,6 @@
     ViewData["Title"] = "Detalle de denuncia"; 
     var prioridades = await CatalogoService.ListarPrioridadesAsync(soloActivas: true);
     var estados = await CatalogoService.ListarEstadosAsync(soloActivos: true);
-    var departamentos = await CatalogoService.ListarDepartamentosAsync(soloActivos: true);
 }
 @section Styles {
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -34,7 +33,7 @@
       <!-- Aviso de derivación (oculto al inicio) -->
       <div class="notice notice-success derived-notice" data-derived-notice hidden>
         <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-        <span>Denuncia derivada a Mantenimiento Vial correctamente.</span>
+        <span>Denuncia derivada al departamento responsable correctamente.</span>
       </div>
 
       <!-- Rejilla principal -->
@@ -110,7 +109,7 @@
             <label class="field select-field">
               <span>Prioridad</span>
               <div class="input-wrap">
-                <select data-admin-case-priority>
+                <select data-admin-case-priority data-catalog-list="prioridades" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")">
                   @foreach (var p in prioridades)
                   {
                     <option value="@p.Nombre">@p.Nombre</option>
@@ -123,7 +122,7 @@
             <label class="field select-field">
               <span>Estado</span>
               <div class="input-wrap">
-                <select data-admin-case-status>
+                <select data-admin-case-status data-catalog-list="estados" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")">
                   @foreach (var e in estados)
                   {
                     <option value="@e.Nombre">@e.Nombre</option>
@@ -138,12 +137,8 @@
             <label class="field select-field">
               <span>Departamento destino</span>
               <div class="input-wrap">
-                <select data-admin-case-department>
+                <select data-admin-case-department data-catalog-list="departamentos" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")">
                   <option value="">Sin asignar</option>
-                  @foreach (var d in departamentos)
-                  {
-                    <option value="@d.Nombre">@d.Nombre</option>
-                  }
                 </select>
                 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </div>
@@ -170,7 +165,7 @@
 
             <p class="notification-hint">
               <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-              <span>Los cambios se guardan en este navegador y aparecen en el seguimiento ciudadano.</span>
+              <span>Los cambios se guardan en el servidor y aparecen en el seguimiento ciudadano.</span>
             </p>
           </section>
 
@@ -184,5 +179,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="~/js/pdf-report.js"></script>
+  <script src="~/js/catalog-options.js"></script>
   <script src="~/js/local-complaints.js"></script>
 }

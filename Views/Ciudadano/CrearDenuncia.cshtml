@@ -69,7 +69,7 @@
             </span>
             <strong>Toma una foto o súbela</strong>
             <p>Formatos JPG o PNG · Máximo 10 MB</p>
-            <input type="file" accept="image/*" hidden data-photo-input>
+            <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden data-photo-input>
             <button type="button" class="btn btn-secondary" data-photo-button>
               <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2"/><circle cx="12" cy="13" r="4"/></svg>
               <span data-photo-button-label>Seleccionar fotografía</span>
@@ -99,7 +99,8 @@
           <label class="field">
             <span>Tipo de incidente</span>
             <div class="input-wrap">
-              <select data-complaint-type required>
+            <select data-complaint-type data-catalog-list="categorias" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")" required>
+              <option value="">Selecciona una categoría</option>
                 @foreach (var cat in categorias)
                 {
                   <option value="@cat.Nombre">@cat.Nombre</option>
@@ -220,5 +221,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="~/js/pdf-report.js"></script>
+  <script src="~/js/catalog-options.js"></script>
   <script src="~/js/local-complaints.js"></script>
 }

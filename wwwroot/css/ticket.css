@@ -19,6 +19,17 @@
 
 .confirmation > p:not(.eyebrow) { max-width: 590px; margin: 12px auto 0; }
 
+.evidence-retry {
+  max-width: 510px;
+  margin: 16px auto;
+  padding: 18px;
+  text-align: left;
+}
+.evidence-retry > p { margin: 0 0 12px; }
+.evidence-retry-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.evidence-retry-controls input { min-width: 0; max-width: 100%; }
+.evidence-retry [data-ticket-evidence-retry-error] { margin: 12px 0 0; }
+
 
 .ticket-number {
   margin: 28px auto;
@@ -103,4 +114,5 @@
   .email-note { text-align: left; }
   .confirmation-actions { display: grid; }
   .confirmation-actions .btn-primary { order: -1; }
+  .evidence-retry-controls { display: grid; }
 }

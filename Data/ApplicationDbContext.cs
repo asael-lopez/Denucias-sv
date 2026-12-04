@@ -18,7 +18,10 @@ public class ApplicationDbContext : DbContext
     public DbSet<Estado> Estados => Set<Estado>();
     public DbSet<Prioridad> Prioridades => Set<Prioridad>();
 
-    // P3: agreguen aquí sus DbSet (Denuncia, HistorialDenuncia, EvidenciaDenuncia, DenunciaDuplicada)
+    public DbSet<Denuncia> Denuncias => Set<Denuncia>();
+    public DbSet<HistorialDenuncia> HistorialDenuncias => Set<HistorialDenuncia>();
+    public DbSet<EvidenciaDenuncia> EvidenciasDenuncia => Set<EvidenciaDenuncia>();
+    public DbSet<DenunciaDuplicada> DenunciasDuplicadas => Set<DenunciaDuplicada>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

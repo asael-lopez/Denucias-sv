@@ -26,6 +26,7 @@
           <span><i class="dot blue"></i>Común</span>
         </div>
       </div>
+      <p class="notice notice-error" data-data-error role="alert" hidden></p>
 
       <!-- Barra de herramientas -->
       <div class="map-toolbar card">
@@ -36,7 +37,7 @@
 
         <label class="field">
           <div class="input-wrap">
-            <select data-admin-map-type>
+            <select data-admin-map-type data-catalog-list="categorias" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")">
               <option value="">Todos los tipos</option>
               @foreach (var c in categorias)
               {
@@ -49,7 +50,7 @@
 
         <label class="field">
           <div class="input-wrap">
-            <select data-admin-map-priority>
+            <select data-admin-map-priority data-catalog-list="prioridades" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")">
               <option value="">Todas las prioridades</option>
               @foreach (var p in prioridades)
               {
@@ -92,5 +93,6 @@
 
 @section Scripts {
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="~/js/catalog-options.js"></script>
   <script src="~/js/local-complaints.js"></script>
 }

@@ -91,7 +91,7 @@
 
           <label class="field">
             <div class="input-wrap">
-              <select data-admin-priority-filter>
+              <select data-admin-priority-filter data-catalog-list="prioridades" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")">
                 <option value="">Todas las prioridades</option>
                 @foreach (var p in prioridades)
                 {
@@ -104,7 +104,7 @@
 
           <label class="field">
             <div class="input-wrap">
-              <select data-admin-status-filter>
+              <select data-admin-status-filter data-catalog-list="estados" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")">
                 <option value="">Todos los estados</option>
                 @foreach (var e in estados)
                 {
@@ -117,7 +117,7 @@
 
           <label class="field">
             <div class="input-wrap">
-              <select data-admin-type-filter>
+              <select data-admin-type-filter data-catalog-list="categorias" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")">
                 <option value="">Todos los tipos</option>
                 @foreach (var c in categorias)
                 {

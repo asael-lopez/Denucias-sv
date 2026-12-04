@@ -1,84 +1,11 @@
 (function () {
   "use strict";
 
-  var REPORTS_KEY = "soyapango.localComplaints.v1";
   var SESSION_KEY = "soyapango.localSession.v1";
   var COMPLAINT_DRAFT_KEY = "soyapango.complaintDraft.v1";
   var MAP_CENTER = [13.715, -89.155];
-  var STATUSES = ["Recibido", "En proceso", "Enviado a Alcaldía", "Finalizado"];
   var adminLeafletMap = null;
   var adminMarkersLayer = null;
-  var SEED_REPORTS = [
-    {
-      ticket: "SOY-2026-000123",
-      type: "Bacheo",
-      description: "Hay un bache grande que dificulta el paso de vehículos y representa un riesgo.",
-      location: "Col. Las Margaritas",
-      latitude: 13.7156,
-      longitude: -89.1518,
-      coordinateApproximate: true,
-      reference: "Final Calle La Campana",
-      createdAt: "2026-03-12T10:42:00.000Z",
-      status: "En proceso",
-      priority: "Súper urgente",
-      department: "Mantenimiento Vial",
-      result: "",
-      ownerDui: "",
-      citizenName: "María González",
-      demo: true,
-      history: [
-        { type: "status", status: "Recibido", message: "La denuncia fue registrada correctamente.", at: "2026-03-12T10:42:00.000Z", by: "Sistema" },
-        { type: "status", status: "En proceso", message: "El equipo está revisando la información.", at: "2026-03-12T14:15:00.000Z", by: "Administración" }
-      ]
-    },
-    {
-      ticket: "SOY-2026-000087",
-      type: "Luminaria dañada",
-      description: "Una luminaria dejó de funcionar y la calle queda oscura por la noche.",
-      location: "Col. Bosques de Prusia",
-      latitude: 13.7124,
-      longitude: -89.1581,
-      coordinateApproximate: true,
-      reference: "",
-      createdAt: "2026-03-06T09:00:00.000Z",
-      status: "Finalizado",
-      priority: "Común",
-      department: "Alumbrado público",
-      result: "La luminaria fue reparada y quedó funcionando durante la verificación.",
-      ownerDui: "",
-      citizenName: "María González",
-      demo: true,
-      history: [
-        { type: "status", status: "Recibido", message: "La denuncia fue registrada correctamente.", at: "2026-03-06T09:00:00.000Z", by: "Sistema" },
-        { type: "status", status: "En proceso", message: "El equipo está revisando la información.", at: "2026-03-06T12:00:00.000Z", by: "Administración" },
-        { type: "status", status: "Finalizado", message: "La denuncia fue finalizada.", at: "2026-03-08T16:30:00.000Z", by: "Administración" },
-        { type: "result", message: "Resultado: la luminaria fue reparada y quedó funcionando durante la verificación.", at: "2026-03-08T16:30:00.000Z", by: "Administración" }
-      ]
-    },
-    {
-      ticket: "SOY-2026-000052",
-      type: "Desechos sólidos",
-      description: "Hay desechos acumulados que necesitan ser retirados.",
-      location: "Urb. Montes de San Bartolo",
-      latitude: 13.7191,
-      longitude: -89.1497,
-      coordinateApproximate: true,
-      reference: "",
-      createdAt: "2026-02-28T15:00:00.000Z",
-      status: "Enviado a Alcaldía",
-      priority: "Urgente",
-      department: "Desechos sólidos",
-      result: "",
-      ownerDui: "",
-      citizenName: "María González",
-      demo: true,
-      history: [
-        { type: "status", status: "Recibido", message: "La denuncia fue registrada correctamente.", at: "2026-02-28T15:00:00.000Z", by: "Sistema" },
-        { type: "status", status: "En proceso", message: "El equipo está revisando la información.", at: "2026-03-01T10:00:00.000Z", by: "Administración" },
-        { type: "status", status: "Enviado a Alcaldía", message: "La denuncia fue asignada al departamento responsable.", at: "2026-03-02T11:30:00.000Z", by: "Administración" }
-      ]
-    }
-  ];
 
   function showMessage(selector, message, visible) {
     var element = document.querySelector(selector);
@@ -87,8 +14,18 @@
     element.hidden = !visible;
   }
 
+  function validateEvidenceFile(file) {
+    if (!file) return "Selecciona una imagen JPG o PNG.";
+    if (!/\.(jpe?g|png)$/i.test(file.name)) return "El formato de la evidencia debe ser JPG o PNG.";
+    if (file.size === 0) return "La imagen está vacía.";
+    if (file.size > 10 * 1024 * 1024) return "La evidencia no puede superar 10 MB.";
+    return null;
+  }
+
   function showDataError(message) {
-    var elements = document.querySelectorAll("[data-data-error]");
+    var elements = document.querySelectorAll(
+      "[data-data-error], [data-case-error], [data-ticket-error], [data-complaint-error], [data-admin-case-error]"
+    );
     if (!elements.length) {
       console.error(message);
       return;
@@ -100,41 +37,12 @@
   }
 
   function readReports() {
-    var stored;
-    try {
-      stored = localStorage.getItem(REPORTS_KEY);
-    } catch (error) {
-      showDataError("No se pudo leer el almacenamiento local de denuncias.");
-      return null;
-    }
-
-    if (stored === null) {
-      try {
-        localStorage.setItem(REPORTS_KEY, JSON.stringify(SEED_REPORTS));
-      } catch (error) {
-        showDataError("No se pudieron inicializar las denuncias de demostración en este navegador.");
-      }
-      return SEED_REPORTS.slice();
-    }
-
-    try {
-      var reports = JSON.parse(stored);
-      if (!Array.isArray(reports)) throw new Error("Formato de denuncias inválido.");
-      return reports;
-    } catch (error) {
-      showDataError("Los datos locales de denuncias están dañados. Borra los datos del sitio para reiniciar la demostración.");
-      return null;
-    }
+    var api = window.SistemasDenunciasApi;
+    return api ? api.obtenerDenuncias() : null;
   }
 
-  function writeReports(reports) {
-    try {
-      localStorage.setItem(REPORTS_KEY, JSON.stringify(reports));
-      return true;
-    } catch (error) {
-      showDataError("No se pudieron guardar los cambios. Revisa el espacio disponible del navegador.");
-      return false;
-    }
+  function reportCacheReady() {
+    return readReports() !== null;
   }
 
   /* La sesión proviene del servidor (cookie de autenticación) y el layout la
@@ -240,6 +148,23 @@
     else element.appendChild(document.createTextNode(value));
   }
 
+  function setCatalogSelection(select, value) {
+    if (!select) return;
+    var selectedValue = value == null ? "" : String(value);
+    if (Array.prototype.some.call(select.options, function (option) {
+      return option.value === selectedValue;
+    })) {
+      select.value = selectedValue;
+    } else {
+      select.setAttribute("data-catalog-selected", selectedValue);
+    }
+  }
+
+  function selectedText(select) {
+    if (!select || select.selectedIndex < 0) return "";
+    return select.options[select.selectedIndex].textContent.trim();
+  }
+
   function citizenReports(reports) {
     var dui = currentCitizenDui();
     return sortNewest(reports.filter(function (report) {
@@ -248,7 +173,7 @@
   }
 
   function populateTypeFilter(select, reports) {
-    if (!select) return;
+    if (!select || select.hasAttribute("data-catalog-list")) return;
     var previousValue = select.value;
     while (select.options.length > 1) select.remove(1);
     var types = {};
@@ -269,9 +194,12 @@
     var searchable = [report.ticket, report.type, report.location, report.description, report.status]
       .join(" ").toLowerCase();
     if (search && searchable.indexOf(search) === -1) return false;
-    if (filters.status && report.status !== filters.status) return false;
-    if (filters.type && report.type !== filters.type) return false;
-    if (filters.priority && report.priority !== filters.priority) return false;
+    if (filters.status && report.status !== filters.status
+      && String(report.statusId || "") !== String(filters.status)) return false;
+    if (filters.type && report.type !== filters.type
+      && String(report.categoryId || "") !== String(filters.type)) return false;
+    if (filters.priority && report.priority !== filters.priority
+      && String(report.priorityId || "") !== String(filters.priority)) return false;
     if (filters.date && dateValue(report.createdAt) !== filters.date) return false;
     return true;
   }
@@ -283,6 +211,7 @@
 
     var storedReports = readReports();
     if (!storedReports) return;
+    showMessage("[data-data-error]", "", false);
     var reports = citizenReports(storedReports);
     var statusFilter = document.querySelector("[data-citizen-status-filter]");
     var typeFilter = document.querySelector("[data-citizen-type-filter]");
@@ -379,6 +308,7 @@
 
     var storedReports = readReports();
     if (!storedReports) return;
+    showMessage("[data-data-error]", "", false);
     var reports = sortNewest(visibleAdminReports(storedReports));
     populateTypeFilter(document.querySelector("[data-admin-type-filter]"), reports);
     renderAdminStats(reports);
@@ -484,13 +414,37 @@
     });
   }
 
+  function renderEvidence(report, image, wrapper) {
+    if (!image || !wrapper) return;
+    if (report.photoData) {
+      image.src = report.photoData;
+      wrapper.hidden = false;
+      return;
+    }
+    var evidence = report.evidences && report.evidences[0];
+    if (!evidence || !window.SistemasDenunciasApi) {
+      wrapper.hidden = true;
+      return;
+    }
+    window.SistemasDenunciasApi.cargarImagen(evidence)
+      .then(function (url) {
+        image.src = url;
+        wrapper.hidden = false;
+      })
+      .catch(function (error) {
+        showDataError("No se pudo cargar la evidencia: " + error.message);
+      });
+  }
+
   function renderCitizenCase() {
     if (!document.querySelector("[data-case-timeline]")) return;
     var report = findReport(currentTicket());
     if (!report) {
+      if (!reportCacheReady()) return;
       showNotFound("[data-case-error]", "No se encontró la denuncia solicitada. Vuelve a Mis denuncias.");
       return;
     }
+    showMessage("[data-case-error]", "", false);
     var set = function (selector, value) {
       var element = document.querySelector(selector);
       if (element) element.textContent = value || "";
@@ -510,11 +464,7 @@
       set("[data-case-result-text]", report.result);
     }
     var image = document.querySelector("[data-case-photo]");
-    if (image && report.photoData) {
-      image.src = report.photoData;
-      if (image.parentElement) image.parentElement.hidden = false;
-    }
-    if (image && !report.photoData && image.parentElement) image.parentElement.hidden = true;
+    if (image) renderEvidence(report, image, image.parentElement);
   }
 
   function showNotFound(selector, message) {
@@ -525,13 +475,23 @@
     }
   }
 
+  function evidenceUploadErrorMessage() {
+    var params = new URLSearchParams(window.location.search);
+    var detail = params.get("evidenceMessage");
+    return detail
+      ? "La denuncia se registró, pero no se pudo cargar la evidencia: " + detail
+      : "La denuncia se registró, pero no se pudo cargar su evidencia. Contacta a administración con este ticket.";
+  }
+
   function renderTicket() {
     if (!document.querySelector("[data-ticket-number]")) return;
     var report = findReport(currentTicket());
     if (!report) {
+      if (!reportCacheReady()) return;
       showNotFound("[data-ticket-error]", "No se encontró el ticket. Ve a Mis denuncias para consultar tus reportes.");
       return;
     }
+    showMessage("[data-ticket-error]", "", false);
     document.querySelector("[data-ticket-number]").textContent = report.ticket;
     document.querySelector("[data-ticket-type]").textContent = report.type;
     document.querySelector("[data-ticket-description]").textContent = report.description;
@@ -541,22 +501,51 @@
     document.querySelector("[data-ticket-state-link]").href = "/estado?ticket=" + encodeURIComponent(report.ticket);
     var image = document.querySelector("[data-ticket-photo]");
     var summary = document.querySelector(".summary-card");
-    if (image && report.photoData) {
-      image.src = report.photoData;
-      if (image.parentElement) image.parentElement.hidden = false;
-      if (summary) summary.classList.remove("no-photo");
+    if (image) {
+      renderEvidence(report, image, image.parentElement);
+      if (summary) summary.classList.toggle("no-photo", !report.photoData && !(report.evidences || []).length);
     }
-    if (image && !report.photoData && image.parentElement) image.parentElement.hidden = true;
-    if (summary && !report.photoData) summary.classList.add("no-photo");
+    if (new URLSearchParams(window.location.search).get("evidenceError") === "1") {
+      showNotFound("[data-ticket-error]", evidenceUploadErrorMessage());
+    }
   }
 
-  function generateTicket(reports) {
-    var currentYear = new Date().getFullYear();
-    var highest = reports.reduce(function (maximum, report) {
-      var match = /^SOY-\d{4}-(\d+)$/.exec(report.ticket || "");
-      return match ? Math.max(maximum, Number(match[1])) : maximum;
-    }, 0);
-    return "SOY-" + currentYear + "-" + String(highest + 1).padStart(6, "0");
+  function initTicketEvidenceRetry() {
+    var container = document.querySelector("[data-ticket-evidence-retry]");
+    if (!container || new URLSearchParams(window.location.search).get("evidenceError") !== "1") return;
+    container.hidden = false;
+
+    var input = container.querySelector("[data-ticket-evidence-input]");
+    var button = container.querySelector("[data-ticket-evidence-submit]");
+    if (!input || !button) return;
+
+    button.addEventListener("click", async function () {
+      var file = input.files && input.files[0];
+      var validationError = validateEvidenceFile(file);
+      if (validationError) {
+        showMessage("[data-ticket-evidence-retry-error]", validationError, true);
+        return;
+      }
+
+      button.disabled = true;
+      showMessage("[data-ticket-evidence-retry-error]", "Subiendo evidencia...", true);
+      try {
+        var api = window.SistemasDenunciasApi;
+        if (!api) throw new Error("El servicio de denuncias no está disponible.");
+        var ticket = currentTicket();
+        var report = findReport(ticket) || await api.buscarTicket(ticket);
+        await api.subirEvidencia(report.id, file);
+        window.location.assign("/ticket?ticket=" + encodeURIComponent(report.ticket));
+      } catch (error) {
+        showMessage(
+          "[data-ticket-evidence-retry-error]",
+          error.message || "No se pudo cargar la evidencia.",
+          true
+        );
+      } finally {
+        button.disabled = false;
+      }
+    });
   }
 
   function showComplaintError(message) {
@@ -614,7 +603,7 @@
     }
   }
 
-  function submitComplaint() {
+  async function submitComplaint() {
     showMessage("[data-complaint-error]", "", false);
     var typeInput = document.querySelector("[data-complaint-type]");
     var descriptionInput = document.querySelector("[data-complaint-description]");
@@ -623,7 +612,6 @@
     var latitudeInput = document.querySelector("[data-complaint-latitude]");
     var longitudeInput = document.querySelector("[data-complaint-longitude]");
     var sourceInput = document.querySelector("[data-complaint-location-source]");
-    var accuracyInput = document.querySelector("[data-complaint-location-accuracy]");
     var session = readSession();
     /* En modo admin se permite registrar sin sesión ciudadana */
     var isAdmin = session && session.role === "admin";
@@ -639,43 +627,54 @@
       return;
     }
 
-    var reports = readReports();
-    if (!reports) return;
-    var now = new Date().toISOString();
+    var photoInput = document.querySelector("[data-photo-input]");
+    var photo = photoInput && photoInput.files ? photoInput.files[0] : null;
+    var evidenceValidationError = photo ? validateEvidenceFile(photo) : null;
+    if (evidenceValidationError) {
+      showComplaintError(evidenceValidationError);
+      return;
+    }
+
     var priorityInput = document.querySelector("[data-complaint-priority]");
-    var report = {
-      ticket: generateTicket(reports),
-      type: typeInput.value,
-      description: descriptionInput.value.trim(),
-      location: locationInput.value.trim(),
-      reference: referenceInput.value.trim(),
-      latitude: Number(latitudeInput && latitudeInput.value) || MAP_CENTER[0],
-      longitude: Number(longitudeInput && longitudeInput.value) || MAP_CENTER[1],
-      locationSource: sourceInput ? sourceInput.value || "reference" : "reference",
-      locationAccuracy: accuracyInput && accuracyInput.value ? Number(accuracyInput.value) : null,
-      coordinateApproximate: !sourceInput || sourceInput.value === "reference",
-      createdAt: now,
-      status: "Recibido",
-      priority: priorityInput ? priorityInput.value || "Común" : "Común",
-      department: "",
-      result: "",
-      ownerDui: isAdmin ? (session.dui || "ADMIN") : session.dui,
-      citizenName: isAdmin ? (session.fullName || "Administrador") : (session.fullName || "Ciudadano"),
-      demo: false,
-      history: [{
-        type: "status",
-        status: "Recibido",
-        message: "La denuncia fue registrada correctamente.",
-        at: now,
-        by: isAdmin ? "Administración" : "Sistema"
-      }]
-    };
-    reports.push(report);
-    if (!writeReports(reports)) return;
-    if (isAdmin) {
-      window.location.assign("/admin-detalle?ticket=" + encodeURIComponent(report.ticket));
-    } else {
-      window.location.assign("/ticket?ticket=" + encodeURIComponent(report.ticket));
+    var api = window.SistemasDenunciasApi;
+    if (!api) {
+      showComplaintError("El servicio de denuncias no está disponible. Recarga la página e inténtalo de nuevo.");
+      return;
+    }
+
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-submit-complaint]"));
+    buttons.forEach(function (button) { button.disabled = true; });
+    try {
+      var report = await api.crearDenuncia({
+        categoriaId: Number(typeInput.value),
+        prioridadId: isAdmin && priorityInput && priorityInput.value ? Number(priorityInput.value) : null,
+        descripcion: descriptionInput.value.trim(),
+        direccion: locationInput.value.trim(),
+        referencia: referenceInput ? referenceInput.value.trim() : null,
+        latitud: sourceInput && sourceInput.value !== "reference" && latitudeInput && latitudeInput.value
+          ? Number(latitudeInput.value) : null,
+        longitud: sourceInput && sourceInput.value !== "reference" && longitudeInput && longitudeInput.value
+          ? Number(longitudeInput.value) : null
+      });
+      if (photo) {
+        try {
+          await api.subirEvidencia(report.id, photo);
+        } catch (evidenceError) {
+          var message = String(evidenceError.message || "Error al cargar la evidencia.").slice(0, 240);
+          window.location.assign((isAdmin ? "/admin-detalle" : "/ticket")
+            + "?ticket=" + encodeURIComponent(report.ticket)
+            + "&evidenceError=1&evidenceMessage=" + encodeURIComponent(message));
+          return;
+        }
+      }
+      try { sessionStorage.removeItem(COMPLAINT_DRAFT_KEY); } catch (error) {
+        console.error("No se pudo limpiar el borrador de denuncia.", error);
+      }
+      window.location.assign((isAdmin ? "/admin-detalle" : "/ticket")
+        + "?ticket=" + encodeURIComponent(report.ticket));
+    } catch (error) {
+      showComplaintError(error.message || "No se pudo registrar la denuncia. Inténtalo de nuevo.");
+      buttons.forEach(function (button) { button.disabled = false; });
     }
   }
 
@@ -1083,6 +1082,7 @@
     if (!adminLeafletMap || !adminMarkersLayer) return;
     var storedReports = readReports();
     if (!storedReports) return;
+    showMessage("[data-data-error]", "", false);
     var reports = visibleAdminReports(storedReports);
 
     var searchInput = document.querySelector("[data-admin-map-search]");
@@ -1092,7 +1092,7 @@
     var type = typeSelect ? typeSelect.value : "";
     var priority = prioritySelect ? prioritySelect.value : "";
 
-    if (typeSelect) {
+    if (typeSelect && !typeSelect.hasAttribute("data-catalog-list")) {
       var selectedType = typeSelect.value;
       while (typeSelect.options.length > 1) typeSelect.remove(1);
       var types = {};
@@ -1113,8 +1113,8 @@
         report.ticket, report.location, report.reference, report.description, report.type
       ].join(" ").toLowerCase();
       if (search && searchable.indexOf(search) === -1) return;
-      if (type && report.type !== type) return;
-      if (priority && report.priority !== priority) return;
+      if (type && report.type !== type && String(report.categoryId || "") !== String(type)) return;
+      if (priority && report.priority !== priority && String(report.priorityId || "") !== String(priority)) return;
 
       var coordinates = coordinatesForReport(report, index);
       window.L.marker(coordinates.position, {
@@ -1166,11 +1166,6 @@
     });
   }
 
-  function appendHistory(report, entry) {
-    if (!Array.isArray(report.history)) report.history = [];
-    report.history.push(entry);
-  }
-
   function renderAdminHistory(report) {
     var container = document.querySelector("[data-admin-case-history]");
     if (!container) return;
@@ -1196,8 +1191,13 @@
     if (!document.querySelector("[data-admin-case-status]")) return;
     var report = findReport(currentTicket());
     if (!report) {
+      if (!reportCacheReady()) return;
       showDataError("No se encontró la denuncia solicitada. Vuelve al panel de administración.");
       return;
+    }
+    showMessage("[data-data-error]", "", false);
+    if (new URLSearchParams(window.location.search).get("evidenceError") !== "1") {
+      showMessage("[data-admin-case-error]", "", false);
     }
     var set = function (selector, value) {
       var element = document.querySelector(selector);
@@ -1224,20 +1224,20 @@
     var statusSelect = document.querySelector("[data-admin-case-status]");
     var departmentSelect = document.querySelector("[data-admin-case-department]");
     var resultInput = document.querySelector("[data-admin-case-result]");
-    if (prioritySelect) prioritySelect.value = report.priority || "Común";
-    if (statusSelect) statusSelect.value = report.status;
-    if (departmentSelect) departmentSelect.value = report.department || "";
+    setCatalogSelection(prioritySelect, report.priorityId);
+    setCatalogSelection(statusSelect, report.statusId);
+    setCatalogSelection(departmentSelect, report.departmentId);
     if (resultInput) resultInput.value = report.result || "";
     if (statusSelect && resultInput) {
       var resultField = document.querySelector("[data-admin-case-result-field]");
-      if (resultField) resultField.hidden = statusSelect.value !== "Finalizado";
-      resultInput.required = statusSelect.value === "Finalizado";
+      if (resultField) resultField.hidden = selectedText(statusSelect) !== "Finalizado";
+      resultInput.required = selectedText(statusSelect) === "Finalizado";
     }
     var photoWrap = document.querySelector("[data-admin-case-photo-wrap]");
     var photo = document.querySelector("[data-admin-case-photo]");
-    if (photoWrap && photo) {
-      photoWrap.hidden = !report.photoData;
-      if (report.photoData) photo.src = report.photoData;
+    if (photoWrap && photo) renderEvidence(report, photo, photoWrap);
+    if (new URLSearchParams(window.location.search).get("evidenceError") === "1") {
+      showMessage("[data-admin-case-error]", evidenceUploadErrorMessage(), true);
     }
     renderAdminHistory(report);
 
@@ -1252,97 +1252,71 @@
     }
   }
 
-  function saveAdminCase(derive) {
+  async function saveAdminCase(derive) {
     var ticket = currentTicket();
-    var reports = readReports();
-    if (!reports) return;
-    var index = reports.findIndex(function (report) { return report.ticket === ticket; });
-    if (index === -1) {
+    var report = findReport(ticket);
+    if (!report) {
       showMessage("[data-admin-case-error]", "No se encontró la denuncia que intentas actualizar.", true);
       return;
     }
 
-    var report = reports[index];
     if (!adminCanManage(report)) {
       showMessage("[data-admin-case-error]", "No tienes permiso para modificar denuncias de otra área.", true);
       return;
     }
-    var nextStatus = derive ? "Enviado a Alcaldía" : document.querySelector("[data-admin-case-status]").value;
-    var nextPriority = document.querySelector("[data-admin-case-priority]").value;
-    var nextDepartment = document.querySelector("[data-admin-case-department]").value;
-    var nextResult = document.querySelector("[data-admin-case-result]").value.trim();
+    var statusSelect = document.querySelector("[data-admin-case-status]");
+    var prioritySelect = document.querySelector("[data-admin-case-priority]");
+    var departmentSelect = document.querySelector("[data-admin-case-department]");
+    var resultInput = document.querySelector("[data-admin-case-result]");
+    var statusId = statusSelect ? Number(statusSelect.value) : 0;
+    if (derive && statusSelect) {
+      var derivedOption = Array.prototype.find.call(statusSelect.options, function (option) {
+        return option.textContent.trim() === "Enviado a Alcaldía";
+      });
+      statusId = derivedOption ? Number(derivedOption.value) : 0;
+    }
+    var nextStatus = derive && statusSelect
+      ? (Array.prototype.find.call(statusSelect.options, function (option) {
+        return Number(option.value) === statusId;
+      }) || {}).textContent
+      : selectedText(statusSelect);
+    var priorityId = prioritySelect ? Number(prioritySelect.value) : 0;
+    var departmentId = departmentSelect && departmentSelect.value
+      ? Number(departmentSelect.value) : null;
+    var nextResult = resultInput ? resultInput.value.trim() : "";
+    if (!statusId || !priorityId) {
+      showMessage("[data-admin-case-error]", "Espera a que se carguen los catálogos y vuelve a intentar.", true);
+      return;
+    }
     if (nextStatus === "Finalizado" && !nextResult) {
       showMessage("[data-admin-case-error]", "Escribe el resultado antes de finalizar la denuncia.", true);
-      document.querySelector("[data-admin-case-result]").focus();
+      if (resultInput) resultInput.focus();
       return;
     }
 
     showMessage("[data-admin-case-error]", "", false);
     showMessage("[data-admin-case-saved]", "", false);
-    var now = new Date().toISOString();
-    var changed = false;
-    if (report.status !== nextStatus) {
-      report.status = nextStatus;
-      appendHistory(report, {
-        type: "status",
-        status: nextStatus,
-        message: statusMessage(nextStatus),
-        at: now,
-        by: "Administración"
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-save-case], [data-derive-case]"));
+    buttons.forEach(function (button) { button.disabled = true; });
+    try {
+      var updated = await window.SistemasDenunciasApi.actualizarDenuncia(report.id, {
+        estadoId: statusId,
+        prioridadId: priorityId,
+        departamentoId: departmentId,
+        resultado: nextResult || null,
+        comentario: derive ? "Denuncia derivada a Alcaldía." : null
       });
-      changed = true;
-    }
-    if (report.priority !== nextPriority) {
-      report.priority = nextPriority;
-      appendHistory(report, {
-        type: "priority",
-        message: "Prioridad actualizada a " + nextPriority + ".",
-        at: now,
-        by: "Administración"
-      });
-      changed = true;
-    }
-    if (report.department !== nextDepartment) {
-      report.department = nextDepartment;
-      if (nextDepartment) {
-        appendHistory(report, {
-          type: "department",
-          message: "Departamento asignado: " + nextDepartment + ".",
-          at: now,
-          by: "Administración"
-        });
+      if (nextStatus === "Finalizado" && window.PdfReport) {
+        window.PdfReport.generate(updated, "cierre");
       }
-      changed = true;
+      renderAdminCase();
+      showMessage("[data-admin-case-saved]", "", true);
+      if (derive) showMessage("[data-derived-notice]", "", true);
+    } catch (error) {
+      showMessage("[data-admin-case-error]", error.message || "No se pudieron guardar los cambios.", true);
+    } finally {
+      buttons.forEach(function (button) { button.disabled = false; });
     }
-    if (report.result !== nextResult) {
-      report.result = nextResult;
-      if (nextResult) {
-        appendHistory(report, {
-          type: "result",
-          message: "Resultado: " + nextResult,
-          at: now,
-          by: "Administración"
-        });
-      }
-      changed = true;
-    }
-    if (changed) report.updatedAt = now;
-    reports[index] = report;
-    if (!writeReports(reports)) return;
-    /* Generar PDF de cierre si el nuevo estado es Finalizado */
-    if (nextStatus === "Finalizado" && window.PdfReport) {
-      window.PdfReport.generate(report, "cierre");
-    }
-    renderAdminCase();
-    showMessage("[data-admin-case-saved]", "", true);
-    if (derive) showMessage("[data-derived-notice]", "", true);
-  }
-
-  function statusMessage(status) {
-    if (status === "Recibido") return "La denuncia fue recibida.";
-    if (status === "En proceso") return "El equipo está atendiendo la denuncia.";
-    if (status === "Enviado a Alcaldía") return "La denuncia fue asignada al departamento responsable.";
-    return "La denuncia fue finalizada.";
   }
 
   function initAdminCase() {
@@ -1354,8 +1328,9 @@
     if (statusSelect && resultInput) {
       statusSelect.addEventListener("change", function () {
         var resultField = document.querySelector("[data-admin-case-result-field]");
-        if (resultField) resultField.hidden = statusSelect.value !== "Finalizado";
-        resultInput.required = statusSelect.value === "Finalizado";
+        var isFinal = selectedText(statusSelect) === "Finalizado";
+        if (resultField) resultField.hidden = !isFinal;
+        resultInput.required = isFinal;
       });
     }
     if (saveButton) saveButton.addEventListener("click", function () { saveAdminCase(false); });
@@ -1393,7 +1368,7 @@
     var button = document.querySelector("[data-ticket-search-btn]");
     if (!input || !button) return;
 
-    function doSearch() {
+    async function doSearch() {
       var value = input.value.trim().toUpperCase();
       if (!value) {
         input.focus();
@@ -1401,14 +1376,26 @@
         return;
       }
       input.classList.remove("field-error");
-      var report = findReport(value);
-      if (report) {
-        window.location.assign("/estado?ticket=" + encodeURIComponent(value));
-      } else {
-        /* Aviso de ticket no encontrado. */
+      try {
+        var report = findReport(value);
+        if (!report && window.SistemasDenunciasApi) {
+          report = await window.SistemasDenunciasApi.buscarTicket(value);
+        }
+        if (report) {
+          window.location.assign("/estado?ticket=" + encodeURIComponent(value));
+        } else {
+          var notFound = document.querySelector("[data-ticket-search-error]");
+          if (notFound) {
+            notFound.textContent = "No se encontró el ticket \"" + value + "\". Verifica el número e inténtalo de nuevo.";
+            notFound.hidden = false;
+          }
+        }
+      } catch (error) {
         var errorEl = document.querySelector("[data-ticket-search-error]");
         if (errorEl) {
-          errorEl.textContent = "No se encontró el ticket \"" + value + "\". Verifica el número e inténtalo de nuevo.";
+          errorEl.textContent = error.status === 404
+            ? "No se encontró el ticket \"" + value + "\". Verifica el número e inténtalo de nuevo."
+            : "No se pudo consultar el ticket. " + error.message;
           errorEl.hidden = false;
         }
       }
@@ -1433,6 +1420,7 @@
 
     var reports = readReports();
     if (!reports) return;
+    showMessage("[data-data-error]", "", false);
     var recent = citizenReports(reports).slice(0, 3);
 
     /* Quitar tarjetas previas. */
@@ -1464,14 +1452,14 @@
   initAdminMap();
   initAdminCase();
   initCitizenCasePdf();
+  initTicketEvidenceRetry();
   renderTicket();
   renderCitizenCase();
   renderAdminCase();
   initHomeSearch();
   renderHomeRecent();
 
-  window.addEventListener("storage", function (event) {
-    if (event.key !== REPORTS_KEY) return;
+  document.addEventListener("denuncias:actualizadas", function () {
     renderCitizenReports();
     renderAdminReports();
     renderTicket();
@@ -1479,5 +1467,11 @@
     renderAdminCase();
     renderHomeRecent();
     renderAdminMap();
+  });
+  document.addEventListener("denuncias:error", function (event) {
+    var detail = event.detail;
+    showDataError(detail && detail.message
+      ? "No se pudo consultar o guardar la información del servidor: " + detail.message
+      : "No se pudo consultar o guardar la información del servidor.");
   });
 })();

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using SistemasDenuncias.Data;
 using SistemasDenuncias.Models;
 using SistemasDenuncias.Repositories;
 using SistemasDenuncias.ViewModels;
@@ -13,10 +14,12 @@ namespace SistemasDenuncias.Services;
 public class CatalogoService : ICatalogoService
 {
     private readonly IUnitOfWork _uow;
+    private readonly ApplicationDbContext _db;
 
-    public CatalogoService(IUnitOfWork uow)
+    public CatalogoService(IUnitOfWork uow, ApplicationDbContext db)
     {
         _uow = uow;
+        _db = db;
     }
 
     // ========================================================= CATEGORÍAS
@@ -203,15 +206,31 @@ public class CatalogoService : ICatalogoService
     // ============================= LISTAS DESPLEGABLES PARA FORMULARIOS (PASO 5)
     public async Task<OpcionesFormulariosViewModel> ObtenerOpcionesParaFormulariosAsync()
     {
-        var categorias = await ListarCategoriasAsync(soloActivas: true);
-        var deptos = await ListarDepartamentosAsync(soloActivos: true);
-        var estados = await ListarEstadosAsync(soloActivos: true);
-        var prioridades = await ListarPrioridadesAsync(soloActivas: true);
+        var categorias = await _db.Categorias.AsNoTracking()
+            .Where(c => c.Activo)
+            .OrderBy(c => c.Nombre)
+            .Select(c => new { c.Id, c.Nombre })
+            .ToListAsync();
+        var departamentos = await _db.Departamentos.AsNoTracking()
+            .Where(d => d.Activo)
+            .OrderBy(d => d.Nombre)
+            .Select(d => new { d.Id, d.Nombre })
+            .ToListAsync();
+        var estados = await _db.Estados.AsNoTracking()
+            .Where(e => e.Activo)
+            .OrderBy(e => e.Orden)
+            .Select(e => new { e.Id, e.Nombre })
+            .ToListAsync();
+        var prioridades = await _db.Prioridades.AsNoTracking()
+            .Where(p => p.Activo)
+            .OrderBy(p => p.Nivel)
+            .Select(p => new { p.Id, p.Nombre })
+            .ToListAsync();
 
         return new OpcionesFormulariosViewModel
         {
             Categorias = categorias.Select(c => new SelectListItem(c.Nombre, c.Id.ToString())).ToList(),
-            Departamentos = deptos.Select(d => new SelectListItem(d.Nombre, d.Id.ToString())).ToList(),
+            Departamentos = departamentos.Select(d => new SelectListItem(d.Nombre, d.Id.ToString())).ToList(),
             Estados = estados.Select(e => new SelectListItem(e.Nombre, e.Id.ToString())).ToList(),
             Prioridades = prioridades.Select(p => new SelectListItem(p.Nombre, p.Id.ToString())).ToList()
         };

@@ -69,6 +69,41 @@ namespace SistemasDenuncias.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SistemasDenuncias.Models.Categoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Categorias", (string)null);
+                });
+
             modelBuilder.Entity("SistemasDenuncias.Models.Ciudadano", b =>
                 {
                     b.Property<int>("Id")
@@ -114,6 +149,319 @@ namespace SistemasDenuncias.Migrations
                     b.ToTable("Ciudadanos", (string)null);
                 });
 
+            modelBuilder.Entity("SistemasDenuncias.Models.Denuncia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoriaId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CiudadanoId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartamentoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Direccion")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("nvarchar(180)");
+
+                    b.Property<bool>("Eliminada")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("EstadoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaActualizacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("Latitud")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<decimal?>("Longitud")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("decimal(9,6)");
+
+                    b.Property<int>("PrioridadId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Referencia")
+                        .HasMaxLength(180)
+                        .HasColumnType("nvarchar(180)");
+
+                    b.Property<string>("Resultado")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Ticket")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("DepartamentoId");
+
+                    b.HasIndex("PrioridadId");
+
+                    b.HasIndex("Ticket")
+                        .IsUnique();
+
+                    b.HasIndex("CiudadanoId", "FechaCreacion");
+
+                    b.HasIndex("EstadoId", "FechaCreacion");
+
+                    b.ToTable("Denuncias", (string)null);
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.DenunciaDuplicada", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AdministradorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DenunciaDuplicadaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DenunciaOriginalId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdministradorId");
+
+                    b.HasIndex("DenunciaDuplicadaId");
+
+                    b.HasIndex("DenunciaOriginalId", "DenunciaDuplicadaId")
+                        .IsUnique();
+
+                    b.ToTable("DenunciasDuplicadas", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DenunciasDuplicadas_Distintas", "[DenunciaOriginalId] <> [DenunciaDuplicadaId]");
+                        });
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.Departamento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("CorreoContacto")
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Departamentos", (string)null);
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.Estado", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("ColorIndicador")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<bool>("EsFinal")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.HasIndex("Orden");
+
+                    b.ToTable("Estados", (string)null);
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.EvidenciaDenuncia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("DenunciaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("HashSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("NombreAlmacenado")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("NombreOriginal")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<long>("TamanoBytes")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DenunciaId");
+
+                    b.ToTable("EvidenciasDenuncia", (string)null);
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.HistorialDenuncia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActorNombre")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int?>("AdministradorId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CiudadanoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DenunciaId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartamentoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Detalle")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("EstadoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int?>("PrioridadId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdministradorId");
+
+                    b.HasIndex("CiudadanoId");
+
+                    b.HasIndex("DepartamentoId");
+
+                    b.HasIndex("EstadoId");
+
+                    b.HasIndex("PrioridadId");
+
+                    b.HasIndex("DenunciaId", "Fecha");
+
+                    b.ToTable("HistorialDenuncias", (string)null);
+                });
+
             modelBuilder.Entity("SistemasDenuncias.Models.IntentoAutenticacion", b =>
                 {
                     b.Property<long>("Id")
@@ -150,6 +498,41 @@ namespace SistemasDenuncias.Migrations
                     b.HasIndex("Tipo", "IdentidadHash", "FechaIntento");
 
                     b.ToTable("IntentosAutenticacion", (string)null);
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.Prioridad", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("Nivel")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("TiempoRespuestaHoras")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nivel")
+                        .IsUnique();
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Prioridades", (string)null);
                 });
 
             modelBuilder.Entity("SistemasDenuncias.Models.TokenRecuperacion", b =>
@@ -192,6 +575,130 @@ namespace SistemasDenuncias.Migrations
                     b.ToTable("TokensRecuperacion", (string)null);
                 });
 
+            modelBuilder.Entity("SistemasDenuncias.Models.Denuncia", b =>
+                {
+                    b.HasOne("SistemasDenuncias.Models.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemasDenuncias.Models.Ciudadano", "Ciudadano")
+                        .WithMany("Denuncias")
+                        .HasForeignKey("CiudadanoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SistemasDenuncias.Models.Departamento", "Departamento")
+                        .WithMany()
+                        .HasForeignKey("DepartamentoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SistemasDenuncias.Models.Estado", "Estado")
+                        .WithMany()
+                        .HasForeignKey("EstadoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemasDenuncias.Models.Prioridad", "Prioridad")
+                        .WithMany()
+                        .HasForeignKey("PrioridadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
+
+                    b.Navigation("Ciudadano");
+
+                    b.Navigation("Departamento");
+
+                    b.Navigation("Estado");
+
+                    b.Navigation("Prioridad");
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.DenunciaDuplicada", b =>
+                {
+                    b.HasOne("SistemasDenuncias.Models.Administrador", "Administrador")
+                        .WithMany()
+                        .HasForeignKey("AdministradorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SistemasDenuncias.Models.Denuncia", "DenunciaRepetida")
+                        .WithMany("DuplicadaDe")
+                        .HasForeignKey("DenunciaDuplicadaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemasDenuncias.Models.Denuncia", "DenunciaOriginal")
+                        .WithMany("Duplicadas")
+                        .HasForeignKey("DenunciaOriginalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Administrador");
+
+                    b.Navigation("DenunciaOriginal");
+
+                    b.Navigation("DenunciaRepetida");
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.EvidenciaDenuncia", b =>
+                {
+                    b.HasOne("SistemasDenuncias.Models.Denuncia", "Denuncia")
+                        .WithMany("Evidencias")
+                        .HasForeignKey("DenunciaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Denuncia");
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.HistorialDenuncia", b =>
+                {
+                    b.HasOne("SistemasDenuncias.Models.Administrador", "Administrador")
+                        .WithMany()
+                        .HasForeignKey("AdministradorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SistemasDenuncias.Models.Ciudadano", "Ciudadano")
+                        .WithMany()
+                        .HasForeignKey("CiudadanoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SistemasDenuncias.Models.Denuncia", "Denuncia")
+                        .WithMany("Historial")
+                        .HasForeignKey("DenunciaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SistemasDenuncias.Models.Departamento", "Departamento")
+                        .WithMany()
+                        .HasForeignKey("DepartamentoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SistemasDenuncias.Models.Estado", "Estado")
+                        .WithMany()
+                        .HasForeignKey("EstadoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SistemasDenuncias.Models.Prioridad", "Prioridad")
+                        .WithMany()
+                        .HasForeignKey("PrioridadId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Administrador");
+
+                    b.Navigation("Ciudadano");
+
+                    b.Navigation("Denuncia");
+
+                    b.Navigation("Departamento");
+
+                    b.Navigation("Estado");
+
+                    b.Navigation("Prioridad");
+                });
+
             modelBuilder.Entity("SistemasDenuncias.Models.TokenRecuperacion", b =>
                 {
                     b.HasOne("SistemasDenuncias.Models.Ciudadano", "Ciudadano")
@@ -205,7 +712,20 @@ namespace SistemasDenuncias.Migrations
 
             modelBuilder.Entity("SistemasDenuncias.Models.Ciudadano", b =>
                 {
+                    b.Navigation("Denuncias");
+
                     b.Navigation("Tokens");
+                });
+
+            modelBuilder.Entity("SistemasDenuncias.Models.Denuncia", b =>
+                {
+                    b.Navigation("DuplicadaDe");
+
+                    b.Navigation("Duplicadas");
+
+                    b.Navigation("Evidencias");
+
+                    b.Navigation("Historial");
                 });
 #pragma warning restore 612, 618
         }

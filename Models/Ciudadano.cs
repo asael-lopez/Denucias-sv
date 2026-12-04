@@ -12,4 +12,5 @@ public class Ciudadano
     public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
 
     public ICollection<TokenRecuperacion> Tokens { get; set; } = new List<TokenRecuperacion>();
+    public ICollection<Denuncia> Denuncias { get; set; } = new List<Denuncia>();
 }

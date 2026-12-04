@@ -1,4 +1,10 @@
-@{ Layout = "_AdminLayout"; ViewData["Active"] = "denuncias"; }
+@inject SistemasDenuncias.Services.ICatalogoService CatalogoService
+@{
+    Layout = "_AdminLayout";
+    ViewData["Active"] = "denuncias";
+    var categorias = await CatalogoService.ListarCategoriasAsync(soloActivas: true);
+    var prioridades = await CatalogoService.ListarPrioridadesAsync(soloActivas: true);
+}
 @{ ViewData["Title"] = "Registrar denuncia"; }
 @section Styles {
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -66,7 +72,7 @@
               </span>
               <strong>Toma una foto o súbela</strong>
               <p>Formatos JPG o PNG · Máximo 10 MB</p>
-              <input type="file" accept="image/*" hidden data-photo-input>
+              <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden data-photo-input>
               <button type="button" class="btn btn-secondary" data-photo-button>
                 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2"/><circle cx="12" cy="13" r="4"/></svg>
                 <span data-photo-button-label>Seleccionar fotografía</span>
@@ -96,13 +102,12 @@
             <label class="field">
               <span>Tipo de incidente</span>
               <div class="input-wrap">
-                <select data-complaint-type required>
-                  <option>Bacheo</option>
-                  <option>Desechos sólidos</option>
-                  <option>Chapoda y Áreas Verdes</option>
-                  <option>Obstrucción de vía</option>
-                  <option>Luminaria dañada</option>
-                  <option>Otro</option>
+                <select data-complaint-type data-catalog-list="categorias" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")" required>
+                  <option value="">Selecciona una categoría</option>
+                  @foreach (var categoria in categorias)
+                  {
+                    <option value="@categoria.Nombre">@categoria.Nombre</option>
+                  }
                 </select>
                 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </div>
@@ -111,10 +116,12 @@
             <label class="field">
               <span>Prioridad</span>
               <div class="input-wrap">
-                <select data-complaint-priority>
-                  <option value="Común">Común</option>
-                  <option value="Urgente">Urgente</option>
-                  <option value="Súper urgente">Súper urgente</option>
+                <select data-complaint-priority data-catalog-list="prioridades" data-catalog-endpoint="@Url.Content("~/api/catalogos/opciones")">
+                  <option value="">Selecciona una prioridad</option>
+                  @foreach (var prioridad in prioridades)
+                  {
+                    <option value="@prioridad.Nombre">@prioridad.Nombre</option>
+                  }
                 </select>
                 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </div>
@@ -231,5 +238,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="~/js/pdf-report.js"></script>
+  <script src="~/js/catalog-options.js"></script>
   <script src="~/js/local-complaints.js"></script>
 }

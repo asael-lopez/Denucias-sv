@@ -9,3 +9,4 @@
 .sidebar-user .logout-form button { display: inline-flex; align-items: center; opacity: .85; }
 .sidebar-user .logout-form button:hover { opacity: 1; }
 .notice[role] { margin-bottom: 12px; }
+.catalog-options-error { display: block; margin-top: 6px; color: #a32626; font-size: .85rem; }

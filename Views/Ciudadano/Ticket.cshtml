@@ -15,6 +15,14 @@
       <h1 class="title title-1">¡Gracias por ayudarnos a mejorar Soyapango!</h1>
       <p>Recibimos tu reporte correctamente. Guarda este número para consultar el avance.</p>
       <p class="notice notice-error" data-ticket-error role="alert" hidden></p>
+      <div class="evidence-retry card" data-ticket-evidence-retry hidden>
+        <p>Vuelve a seleccionar la evidencia. Se aceptan imágenes JPG o PNG de hasta 10 MB.</p>
+        <div class="evidence-retry-controls">
+          <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" data-ticket-evidence-input>
+          <button type="button" class="btn btn-primary" data-ticket-evidence-submit>Reintentar carga</button>
+        </div>
+        <p class="notice notice-error" data-ticket-evidence-retry-error role="alert" hidden></p>
+      </div>
 
       <!-- Número de ticket -->
       <div class="ticket-number">
@@ -49,7 +57,7 @@
       <!-- Nota de notificación -->
       <div class="email-note">
         <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-        <span>Consulta los cambios de estado desde Mis denuncias en este navegador.</span>
+        <span>Consulta los cambios de estado desde Mis denuncias cuando quieras.</span>
       </div>
 
       <!-- Acciones -->
@@ -78,14 +86,10 @@
       if (!btn) return;
       btn.addEventListener("click", function () {
         var ticketParam = new URLSearchParams(window.location.search).get("ticket");
-        var REPORTS_KEY = "soyapango.localComplaints.v1";
-        try {
-          var reports = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
-          var report = reports.find(function (r) { return r.ticket === ticketParam; });
-          if (report && window.PdfReport) {
-            window.PdfReport.generate(report, "registro");
-          }
-        } catch (e) { console.error(e); }
+        var api = window.SistemasDenunciasApi;
+        var reports = api && api.obtenerDenuncias();
+        var report = reports && reports.find(function (item) { return item.ticket === ticketParam; });
+        if (report && window.PdfReport) window.PdfReport.generate(report, "registro");
       });
     })();
   </script>

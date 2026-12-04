@@ -78,6 +78,10 @@
 
   <script src="~/js/main.js"></script>
   <script src="~/js/server-ui.js"></script>
+  @if (User.Identity?.IsAuthenticated == true)
+  {
+    <script src="~/js/denuncias-api.js"></script>
+  }
   @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

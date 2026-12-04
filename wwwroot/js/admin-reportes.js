@@ -5,16 +5,10 @@
 (function () {
   "use strict";
 
-  var REPORTS_KEY = "soyapango.localComplaints.v1";
-
   /* ── Lectura de denuncias ── */
   function readReports() {
-    try {
-      var raw = localStorage.getItem(REPORTS_KEY);
-      if (!raw) return [];
-      var data = JSON.parse(raw);
-      return Array.isArray(data) ? data : [];
-    } catch (e) { return []; }
+    var api = window.SistemasDenunciasApi;
+    return api ? (api.obtenerDenuncias() || []) : [];
   }
 
   /* ── Helpers de fecha ── */
@@ -427,6 +421,9 @@
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () { render(currentPeriod); }, 150);
+  });
+  document.addEventListener("denuncias:actualizadas", function () {
+    render(currentPeriod);
   });
 
   /* ── Inicio ── */

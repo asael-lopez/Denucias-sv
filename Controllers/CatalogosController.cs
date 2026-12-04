@@ -129,11 +129,4 @@ public class CatalogosController : Controller
         return RedirectToAction(nameof(Index), new { tab = "departamentos" });
     }
 
-    // ------------------------------------------------ API JSON PARA FORMULARIOS
-    [HttpGet("api/catalogos/opciones")]
-    public async Task<IActionResult> ObtenerOpcionesApi()
-    {
-        var opciones = await _catalogoService.ObtenerOpcionesParaFormulariosAsync();
-        return Json(opciones);
-    }
 }
