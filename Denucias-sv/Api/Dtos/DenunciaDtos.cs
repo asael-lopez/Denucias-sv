@@ -20,6 +20,9 @@ public class CrearDenunciaRequest
     [StringLength(180, ErrorMessage = "La direccion no puede superar 180 caracteres.")]
     public string Direccion { get; set; } = string.Empty;
 
+    [StringLength(300, ErrorMessage = "La direccion automatica no puede superar 300 caracteres.")]
+    public string? DireccionAutomatica { get; set; }
+
     [StringLength(180)]
     public string? Referencia { get; set; }
 
@@ -82,6 +85,7 @@ public class DenunciaResponse
     public string Categoria { get; set; } = string.Empty;
     public string Descripcion { get; set; } = string.Empty;
     public string Direccion { get; set; } = string.Empty;
+    public string? DireccionAutomatica { get; set; }
     public string? Referencia { get; set; }
     public decimal? Latitud { get; set; }
     public decimal? Longitud { get; set; }
@@ -101,6 +105,7 @@ public class DenunciaResponse
         Categoria = d.Categoria,
         Descripcion = d.Descripcion,
         Direccion = d.Direccion,
+        DireccionAutomatica = d.DireccionAutomatica,
         Referencia = d.Referencia,
         Latitud = d.Latitud,
         Longitud = d.Longitud,
@@ -144,6 +149,7 @@ public class DenunciaResumenResponse
     public string Estado { get; set; } = string.Empty;
     public string Prioridad { get; set; } = string.Empty;
     public string Direccion { get; set; } = string.Empty;
+    public string? DireccionAutomatica { get; set; }
     public DateTime FechaCreacion { get; set; }
 
     public static DenunciaResumenResponse From(Denuncia d) => new()
@@ -154,6 +160,7 @@ public class DenunciaResumenResponse
         Estado = d.Estado,
         Prioridad = d.Prioridad,
         Direccion = d.Direccion,
+        DireccionAutomatica = d.DireccionAutomatica,
         FechaCreacion = d.FechaCreacion
     };
 }
@@ -165,4 +172,26 @@ public class ListaDenunciasResponse
     public int Pagina { get; set; }
     public int Tamano { get; set; }
     public int Total { get; set; }
+}
+
+/// <summary>
+/// Respuesta liviana del endpoint GET /api/denuncias/estado/{ticket}.
+/// Contiene solo los datos necesarios para actualizar la UI del ciudadano
+/// (badge de estado, línea de tiempo e indicador de resultado) sin recargar la página.
+/// </summary>
+public class EstadoTicketResponse
+{
+    public string Ticket { get; set; } = string.Empty;
+    public string Estado { get; set; } = string.Empty;
+    public string? Resultado { get; set; }
+    public string? MotivoNegacion { get; set; }
+    public List<HistorialItemResponse> Historial { get; set; } = new();
+}
+
+/// <summary>Entrada del historial en la respuesta liviana de estado.</summary>
+public class HistorialItemResponse
+{
+    public string Estado { get; set; } = string.Empty;
+    public string? Mensaje { get; set; }
+    public DateTime Fecha { get; set; }
 }

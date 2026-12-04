@@ -421,6 +421,7 @@ public class AdminController : Controller
             Prioridad = actual.DenunciaA.Prioridad,
             FechaRelativa = FechaRelativa(actual.DenunciaA.FechaCreacion),
             Direccion = actual.DenunciaA.Direccion,
+            DireccionAutomatica = actual.DenunciaA.DireccionAutomatica,
             Descripcion = actual.DenunciaA.Descripcion,
             FotoEvidencia = evidencia1 == null ? null : $"/evidencias/{evidencia1.Id}"
         };
@@ -435,6 +436,7 @@ public class AdminController : Controller
             Prioridad = actual.DenunciaB.Prioridad,
             FechaRelativa = FechaRelativa(actual.DenunciaB.FechaCreacion),
             Direccion = actual.DenunciaB.Direccion,
+            DireccionAutomatica = actual.DenunciaB.DireccionAutomatica,
             Descripcion = actual.DenunciaB.Descripcion,
             FotoEvidencia = evidencia2 == null ? null : $"/evidencias/{evidencia2.Id}"
         };

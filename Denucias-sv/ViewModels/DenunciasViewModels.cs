@@ -68,6 +68,7 @@ public class ReporteDuplicadoViewModel
     public string Prioridad { get; set; } = "";
     public string FechaRelativa { get; set; } = "";
     public string Direccion { get; set; } = "";
+    public string? DireccionAutomatica { get; set; }
     public string Descripcion { get; set; } = "";
     public string? FotoEvidencia { get; set; }
 }

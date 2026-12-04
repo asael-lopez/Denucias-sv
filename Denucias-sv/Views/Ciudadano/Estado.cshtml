@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="/lib/leaflet/leaflet.css">
   <link rel="stylesheet" href="/css/estado.css">
 }
-<main class="citizen-main">
+@* data-ticket: identificador para estado-parcial.js *@
+<main class="citizen-main" data-ticket="@Model.Ticket">
 
     <!-- ===== Encabezado del ticket ===== -->
     <div class="page-heading status-heading">
@@ -30,18 +31,7 @@
                 ? Model.DenunciaPrincipal.Estado
                 : Model.Estado;
           }
-          @if (estadoVisible == EstadosDenuncia.Negada)
-          {
-            <span class="badge badge-red"><i></i><span>@estadoVisible</span></span>
-          }
-          else if (estadoVisible == EstadosDenuncia.Duplicada)
-          {
-            <span class="badge badge-gray"><i></i><span>@estadoVisible</span></span>
-          }
-          else
-          {
-            <span class="badge"><i></i><span>@estadoVisible</span></span>
-          }
+            <span class="badge @EstadosDenuncia.ClaseBadge(estadoVisible)" data-estado-badge aria-live="polite" aria-label="Estado: @estadoVisible"><i></i><span data-estado-badge-text>@estadoVisible</span></span>
           <a class="btn btn-secondary" href="/ticket/@Uri.EscapeDataString(Model.Ticket)/pdf">
             <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Descargar PDF</span>
@@ -50,9 +40,9 @@
 
         @if (Model.Estado == EstadosDenuncia.Negada)
         {
-          <div class="notice notice-error" role="alert">
+          <div class="notice notice-error" role="alert" data-negacion-aviso>
             <strong>Denuncia negada</strong>
-            <p>@Model.MotivoNegacion</p>
+            <p data-negacion-motivo>@Model.MotivoNegacion</p>
             @if (Model.FechaNegacion.HasValue)
             {
               <small>Fecha: @Model.FechaNegacion.Value.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</small>
@@ -88,21 +78,35 @@
         <h2 class="title title-2">Seguimiento del caso</h2>
         <p>Consulta cada avance de tu denuncia.</p>
 
-        <div class="timeline">
+        <div class="timeline" data-timeline>
           @foreach (var evento in Model.Historial.OrderBy(x => x.FechaCambio))
           {
-            <div>
-              <strong>@(string.IsNullOrWhiteSpace(evento.EstadoNuevo) ? "Registrada" : evento.EstadoNuevo)</strong>
-              <p>@evento.Mensaje</p>
-              <small>@evento.FechaCambio.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</small>
+            var estadoEvento = string.IsNullOrWhiteSpace(evento.EstadoNuevo) ? "Registrada" : evento.EstadoNuevo;
+            <div class="timeline-event @EstadosDenuncia.ClaseTimeline(estadoEvento)">
+              <span class="timeline-marker" aria-hidden="true"><i></i></span>
+              <div class="timeline-content">
+                <strong>@estadoEvento</strong>
+                @if (!string.IsNullOrWhiteSpace(evento.Mensaje))
+                {
+                  <p>@evento.Mensaje</p>
+                }
+                <small>@evento.FechaCambio.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</small>
+              </div>
             </div>
           }
         </div>
         @if (!string.IsNullOrWhiteSpace(Model.Resultado))
         {
-          <div class="notice notice-success">
+          <div class="notice notice-success" data-resultado-aviso>
             <strong>Resultado de la atención</strong>
-            <p>@Model.Resultado</p>
+            <p data-resultado-texto>@Model.Resultado</p>
+          </div>
+        }
+        else
+        {
+          <div class="notice notice-success" data-resultado-aviso hidden>
+            <strong>Resultado de la atención</strong>
+            <p data-resultado-texto></p>
           </div>
         }
       </section>
@@ -159,4 +163,5 @@
 @section Scripts {
   <script src="~/lib/leaflet/leaflet.js"></script>
   <script src="~/js/maps.js"></script>
+  <script src="~/js/estado-parcial.js"></script>
 }

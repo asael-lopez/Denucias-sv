@@ -11,53 +11,77 @@
 
 .tracking, .case-detail { padding: 26px; }
 .tracking > p { font-size: 13px; margin-top: 5px; }
-.tracking [data-case-result] { display: block; margin-top: 20px; }
-.tracking [data-case-result] p { margin: 8px 0 0; }
+.tracking [data-resultado-aviso] { display: block; margin-top: 20px; }
+.tracking [data-resultado-aviso][hidden] { display: none; }
+.tracking [data-resultado-aviso] p { margin: 8px 0 0; }
 
 
-.timeline { margin-top: 24px; }
+.timeline { display: grid; margin-top: 24px; }
 .timeline > div {
   display: grid;
-  grid-template-columns: 34px 1fr;
+  grid-template-columns: 34px minmax(0, 1fr);
   gap: 13px;
   position: relative;
-  min-height: 105px;
+  padding-bottom: 24px;
 }
 .timeline > div:not(:last-child):before {
   content: "";
   position: absolute;
   width: 2px;
-  height: calc(100% - 28px);
+  top: 34px;
+  bottom: 0;
   background: var(--line);
   left: 16px;
-  top: 32px;
 }
-.timeline > div.done:before { background: var(--green); }
-.timeline > div > span {
+.timeline-marker {
   width: 34px;
   height: 34px;
   display: grid;
   place-items: center;
-  background: var(--white);
-  color: var(--muted);
-  border: 2px solid var(--line);
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+  border: 2px solid currentColor;
   border-radius: 50%;
   z-index: 1;
 }
-.timeline > div.done > span {
-  background: var(--green);
-  color: var(--on-color);
-  border-color: var(--green);
-}
-.timeline > div.active > span { border-color: var(--orange); }
-.timeline > div.active > span i {
-  width: 10px;
-  height: 10px;
-  background: var(--orange);
+.timeline-marker i {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
   border-radius: 50%;
 }
-.timeline p, .timeline small { display: block; color: var(--muted); font-size: 13px; }
-.timeline small { margin-top: 5px; font-size: 11px; }
+.timeline-event { background: transparent; color: inherit; }
+.timeline-event--green > .timeline-marker {
+  color: var(--green-ink);
+  background: var(--green-soft);
+}
+.timeline-event--orange > .timeline-marker {
+  color: var(--orange-ink);
+  background: var(--orange-soft);
+}
+.timeline-event--red > .timeline-marker {
+  color: var(--red-ink);
+  background: var(--red-soft);
+}
+.timeline-event--gray > .timeline-marker {
+  color: var(--muted);
+  background: #eef1f5;
+}
+.timeline-event--blue > .timeline-marker {
+  color: var(--blue-ink);
+  background: var(--blue-soft);
+}
+.timeline-content { min-width: 0; padding-top: 5px; }
+.timeline-content strong { display: block; color: var(--ink); line-height: 1.4; }
+.timeline-content p, .timeline-content small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.timeline-content p { margin-top: 4px; }
+.timeline-content small { margin-top: 7px; font-size: 11px; }
 
 
 .case-detail .case-image {

@@ -107,6 +107,7 @@
       var category = document.querySelector("[data-complaint-type]");
       var description = document.querySelector("[data-complaint-description]");
       var address = document.querySelector("[data-complaint-location]");
+      var automaticAddress = document.querySelector("[data-complaint-auto-location]");
       var errorSelector = "[data-complaint-error]";
 
       if (!category || !category.value) {
@@ -133,6 +134,7 @@
       form.append("Categoria", category.value);
       form.append("Descripcion", description.value);
       form.append("Direccion", address.value);
+      form.append("DireccionAutomatica", automaticAddress ? automaticAddress.value : "");
       form.append("Referencia", reference ? reference.value : "");
       form.append("Latitud", latitude ? latitude.value : "");
       form.append("Longitud", longitude ? longitude.value : "");

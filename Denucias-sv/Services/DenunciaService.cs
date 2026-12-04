@@ -68,6 +68,9 @@ public class DenunciaService : IDenunciaService
             Categoria = categoria,
             Descripcion = descripcion,
             Direccion = direccion,
+            DireccionAutomatica = string.IsNullOrWhiteSpace(vm.DireccionAutomatica)
+                ? null
+                : vm.DireccionAutomatica.Trim(),
             Referencia = string.IsNullOrWhiteSpace(vm.Referencia) ? null : vm.Referencia.Trim(),
             Latitud = vm.Latitud,
             Longitud = vm.Longitud,

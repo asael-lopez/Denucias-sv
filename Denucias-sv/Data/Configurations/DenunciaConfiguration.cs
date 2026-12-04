@@ -14,6 +14,7 @@ public class DenunciaConfiguration : IEntityTypeConfiguration<Denuncia>
         b.Property(x => x.Categoria).IsRequired().HasMaxLength(60);
         b.Property(x => x.Descripcion).IsRequired().HasMaxLength(500);
         b.Property(x => x.Direccion).IsRequired().HasMaxLength(180);
+        b.Property(x => x.DireccionAutomatica).HasMaxLength(300);
         b.Property(x => x.Referencia).HasMaxLength(180);
         b.Property(x => x.Latitud).HasPrecision(9, 6);
         b.Property(x => x.Longitud).HasPrecision(9, 6);

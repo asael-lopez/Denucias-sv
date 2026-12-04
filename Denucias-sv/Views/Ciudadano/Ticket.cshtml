@@ -45,7 +45,7 @@
         </div>
         <div>
           <div>
-            <span class="badge" data-ticket-status><i></i><span>@Model.Estado</span></span>
+            <span class="badge @EstadosDenuncia.ClaseBadge(Model.Estado)" data-ticket-status><i></i><span>@Model.Estado</span></span>
             <span>@Model.FechaCreacion.EnHoraElSalvador().ToString("dd/MM/yyyy")</span>
           </div>
           <h2 class="title title-3">@Model.Categoria</h2>

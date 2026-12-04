@@ -57,9 +57,9 @@
       <article class="denuncia-fila">
         <strong>@denuncia.Ticket</strong>
         <span>@denuncia.Categoria</span>
-        <span>@denuncia.Direccion</span>
-        <span>@denuncia.Prioridad</span>
-        <span>@denuncia.Estado</span>
+        <span><strong>Manual:</strong> @denuncia.Direccion<br><strong>Automática:</strong> @(string.IsNullOrWhiteSpace(denuncia.DireccionAutomatica) ? "No disponible" : denuncia.DireccionAutomatica)</span>
+        <span class="badge @PrioridadesDenuncia.ClaseBadge(denuncia.Prioridad)"><i></i>@denuncia.Prioridad</span>
+        <span class="badge @EstadosDenuncia.ClaseBadge(denuncia.Estado)"><i></i>@denuncia.Estado</span>
         <span>@denuncia.FechaCreacion.EnHoraElSalvador().ToString("dd/MM/yyyy HH:mm")</span>
         <a class="btn btn-secondary" href="/admin-detalle/@denuncia.Id">Ver</a>
       </article>

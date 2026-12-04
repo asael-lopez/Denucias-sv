@@ -9,6 +9,7 @@ public class Denuncia
     public string Categoria { get; set; } = string.Empty;
     public string Descripcion { get; set; } = string.Empty;
     public string Direccion { get; set; } = string.Empty;
+    public string? DireccionAutomatica { get; set; }
     public string? Referencia { get; set; }
     public decimal? Latitud { get; set; }
     public decimal? Longitud { get; set; }
