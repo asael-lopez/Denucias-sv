@@ -146,6 +146,7 @@ public sealed class DenunciasApiController : ControllerBase
             Categoria = request.Categoria,
             Descripcion = request.Descripcion,
             Direccion = request.Direccion,
+            DireccionAutomatica = request.DireccionAutomatica,
             Referencia = request.Referencia,
             Latitud = request.Latitud,
             Longitud = request.Longitud,
@@ -276,6 +277,51 @@ public sealed class DenunciasApiController : ControllerBase
         var actualizada = await _denuncias.ObtenerPorIdAsync(
             id, null, contexto.AdministradorId, contexto.EsGeneral, contexto.CategoriaArea);
         return Ok(DenunciaResponse.From(actualizada ?? denuncia));
+    }
+
+    // ------------------------------------------------------------------ GET estado por ticket (actualización parcial cliente MVC)
+
+    /// <summary>
+    /// Devuelve el estado actual, historial y resultado de una denuncia identificada por ticket.
+    /// Usado por las vistas MVC del ciudadano para actualizar la UI sin recargar la página completa.
+    /// Solo el ciudadano dueño del ticket puede consultar este endpoint.
+    /// </summary>
+    /// <param name="ticket">Número de ticket (p. ej. DEN-2026-00042).</param>
+    /// <param name="ct">Token de cancelación de la solicitud.</param>
+    /// <response code="200">Estado actual, historial y resultado.</response>
+    /// <response code="401">No se envió un token Bearer válido.</response>
+    /// <response code="404">El ticket no existe o no pertenece al ciudadano autenticado.</response>
+    [HttpGet("estado/{ticket}")]
+    [Authorize(Policy = Politicas.SoloCiudadano)]
+    [ProducesResponseType(typeof(EstadoTicketResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<EstadoTicketResponse>> EstadoPorTicket(string ticket, CancellationToken ct)
+    {
+        var contexto = await ResolverContextoAsync();
+        if (!contexto.CiudadanoId.HasValue)
+            throw new ForbiddenException("Tu cuenta no está vinculada a un ciudadano.");
+
+        var denuncia = await _denuncias.ObtenerPorTicketAsync(
+            ticket, contexto.CiudadanoId.Value, null, false, null);
+        if (denuncia == null) throw new NotFoundException();
+
+        return Ok(new EstadoTicketResponse
+        {
+            Ticket = denuncia.Ticket,
+            Estado = denuncia.Estado,
+            Resultado = denuncia.Resultado,
+            MotivoNegacion = denuncia.MotivoNegacion,
+            Historial = denuncia.Historial
+                .OrderBy(h => h.FechaCambio)
+                .Select(h => new HistorialItemResponse
+                {
+                    Estado = string.IsNullOrWhiteSpace(h.EstadoNuevo) ? "Registrada" : h.EstadoNuevo,
+                    Mensaje = h.Mensaje,
+                    Fecha = h.FechaCambio
+                })
+                .ToList()
+        });
     }
 
     // ------------------------------------------------------------------ DELETE eliminar

@@ -48,7 +48,8 @@ public static class PdfDenuncia
         }
 
         Campo("Departamento", denuncia.Departamento);
-        Campo("Dirección", denuncia.Direccion);
+        Campo("Dirección manual", denuncia.Direccion);
+        Campo("Dirección automática", denuncia.DireccionAutomatica);
         Campo("Referencia", denuncia.Referencia);
 
         if (denuncia.Latitud.HasValue && denuncia.Longitud.HasValue)

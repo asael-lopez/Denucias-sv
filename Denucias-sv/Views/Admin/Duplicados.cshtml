@@ -51,12 +51,13 @@
             <div class="compare-body">
               <div>
                 <h2 class="title title-2">@Model.Reporte1.Ticket</h2>
-                <span class="badge">@Model.Reporte1.Prioridad</span>
+                <span class="badge @PrioridadesDenuncia.ClaseBadge(Model.Reporte1.Prioridad)">@Model.Reporte1.Prioridad</span>
               </div>
               <dl>
                 <div><dt>Tipo</dt><dd>@Model.Reporte1.Categoria</dd></div>
                 <div><dt>Fecha</dt><dd>@Model.Reporte1.FechaRelativa</dd></div>
-                <div><dt>Ubicación</dt><dd>@Model.Reporte1.Direccion</dd></div>
+                <div><dt>Dirección manual</dt><dd>@Model.Reporte1.Direccion</dd></div>
+                <div><dt>Dirección automática</dt><dd>@(string.IsNullOrWhiteSpace(Model.Reporte1.DireccionAutomatica) ? "No disponible" : Model.Reporte1.DireccionAutomatica)</dd></div>
                 <div><dt>Distancia</dt><dd>Referencia</dd></div>
               </dl>
               <p>@Model.Reporte1.Descripcion</p>
@@ -72,12 +73,13 @@
             <div class="compare-body">
               <div>
                 <h2 class="title title-2">@Model.Reporte2.Ticket</h2>
-                <span class="badge">@Model.Reporte2.Prioridad</span>
+                <span class="badge @PrioridadesDenuncia.ClaseBadge(Model.Reporte2.Prioridad)">@Model.Reporte2.Prioridad</span>
               </div>
               <dl>
                 <div><dt>Tipo</dt><dd>@Model.Reporte2.Categoria</dd></div>
                 <div><dt>Fecha</dt><dd>@Model.Reporte2.FechaRelativa</dd></div>
-                <div><dt>Ubicación</dt><dd>@Model.Reporte2.Direccion</dd></div>
+                <div><dt>Dirección manual</dt><dd>@Model.Reporte2.Direccion</dd></div>
+                <div><dt>Dirección automática</dt><dd>@(string.IsNullOrWhiteSpace(Model.Reporte2.DireccionAutomatica) ? "No disponible" : Model.Reporte2.DireccionAutomatica)</dd></div>
                 <div><dt>Distancia</dt><dd>@((int)Math.Round(Model.DistanciaMetros)) metros</dd></div>
               </dl>
               <p>@Model.Reporte2.Descripcion</p>

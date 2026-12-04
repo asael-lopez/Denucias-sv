@@ -105,6 +105,34 @@ public class DenunciaTests
     }
 
     [Fact]
+    public async Task DireccionAutomaticaSeGuardaSeparadaDeLaDireccionManual()
+    {
+        using var factory = new TestDbFactory();
+        var service = CrearService(factory);
+        var ciudadano = new Ciudadano
+        {
+            NombreCompleto = "Ciudadano",
+            Dui = "12345678-4",
+            Correo = "ciudadano@example.com",
+            PasswordHash = "hash"
+        };
+        factory.Db.Ciudadanos.Add(ciudadano);
+        await factory.Db.SaveChangesAsync();
+
+        var denuncia = await service.CrearCiudadanoAsync(ciudadano.Id, new CrearDenunciaViewModel
+        {
+            Categoria = "Bacheo",
+            Descripcion = "Bache en la calle",
+            Direccion = "Dirección escrita por el ciudadano",
+            DireccionAutomatica = "Calle detectada desde el mapa"
+        }, null);
+
+        Assert.NotNull(denuncia);
+        Assert.Equal("Dirección escrita por el ciudadano", denuncia.Direccion);
+        Assert.Equal("Calle detectada desde el mapa", denuncia.DireccionAutomatica);
+    }
+
+    [Fact]
     public async Task CambiarEstadoGuardaHistorial()
     {
         using var factory = new TestDbFactory();

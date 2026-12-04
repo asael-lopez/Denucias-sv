@@ -22,15 +22,18 @@
 
   if (L.Icon && L.Icon.Default) {
     L.Icon.Default.mergeOptions({
-      iconRetinaUrl: "marker-icon-2x.png",
-      iconUrl: "marker-icon.png",
-      shadowUrl: "marker-shadow.png"
+      iconRetinaUrl: "/lib/leaflet/images/marker-icon-2x.png",
+      iconUrl: "/lib/leaflet/images/marker-icon.png",
+      shadowUrl: "/lib/leaflet/images/marker-shadow.png"
     });
   }
 
   var mapa = L.map(contenedor, { zoomControl: false }).setView(CENTRO_SOYAPANGO, 14);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
+    updateWhenIdle: true,
+    updateWhenZooming: false,
+    keepBuffer: 2,
     attribution: "&copy; OpenStreetMap"
   }).addTo(mapa);
 
@@ -66,7 +69,9 @@
       marcador.bindPopup(
         "<strong>" + escapar(p.titulo) + "</strong><br>" +
         escapar(p.categoria) + "<br>" + escapar(p.estado) + "<br>" +
-        escapar(p.direccion) + "<br>" +
+        "<strong>Manual:</strong> " + escapar(p.direccion) + "<br>" +
+        "<strong>Automática:</strong> " +
+        escapar(p.direccionAutomatica || "No disponible") + "<br>" +
         "<a href=\"" + escapar(p.url) + "\">Ver detalle</a>"
       );
       if (mostrarCalor) {
@@ -122,7 +127,8 @@
       if (tipo && p.categoria !== tipo) return false;
       if (prioridad && p.prioridad !== prioridad) return false;
       if (texto) {
-        var heno = ((p.direccion || "") + " " + (p.titulo || "") + " " + (p.categoria || "")).toLowerCase();
+        var heno = ((p.direccion || "") + " " + (p.direccionAutomatica || "") + " " +
+          (p.titulo || "") + " " + (p.categoria || "")).toLowerCase();
         if (heno.indexOf(texto) === -1) return false;
       }
       return true;

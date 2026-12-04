@@ -80,6 +80,8 @@
         var steps = el.getAttribute("data-step-actions").split(",");
         el.hidden = steps.indexOf(String(current)) === -1;
       });
+
+      window.dispatchEvent(new Event("complaint:stepchange"));
     };
 
     qsa("[data-next]").forEach(function (btn) {

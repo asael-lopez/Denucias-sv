@@ -397,8 +397,8 @@ app.Use(async (context, next) =>
         : "default-src 'self'; " +
           "script-src 'self'; " +
           "style-src 'self' 'unsafe-inline'; " +
-          "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; " +
-          "connect-src 'self'; " +
+          "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; " +
+          "connect-src 'self' https://nominatim.openstreetmap.org; " +
           "font-src 'self' data:; " +
           "frame-ancestors 'none'; " +
           "base-uri 'self'; " +
@@ -431,12 +431,25 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
 
-// Desarrollo: aplica migraciones sin ocultar errores. Producción: migraciones explícitas.
-if (app.Environment.IsDevelopment())
+// Las pruebas crean su propio esquema SQLite y no deben ejecutar migraciones de SQL Server.
+if (!app.Environment.IsEnvironment("Testing"))
 {
+    // Migraciones automáticas: se aplican tanto en Development como en Production al arrancar.
+    // En producción esto garantiza que el esquema esté siempre al día sin pasos manuales.
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await db.Database.MigrateAsync();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    try
+    {
+        logger.LogInformation("Aplicando migraciones pendientes…");
+        await db.Database.MigrateAsync();
+        logger.LogInformation("Migraciones aplicadas correctamente.");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Error al aplicar migraciones. La aplicación no puede iniciar.");
+        throw;
+    }
 }
 
 await DbSeeder.SeedAsync(app.Services);

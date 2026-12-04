@@ -16,6 +16,9 @@ public class CrearDenunciaViewModel
     [StringLength(180)]
     public string Direccion { get; set; } = string.Empty;
 
+    [StringLength(300)]
+    public string? DireccionAutomatica { get; set; }
+
     [StringLength(180)]
     public string? Referencia { get; set; }
 

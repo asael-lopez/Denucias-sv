@@ -180,6 +180,7 @@
 .gps-found > .icon { color: var(--green); }
 .gps-found strong, .gps-found small { display: block; }
 .gps-found small { color: var(--muted); }
+.location-help { display: block; margin-top: -12px; color: var(--muted); font-size: 12px; }
 
 .desktop-map { position: relative; min-height: 580px; }
 .mobile-map, .mobile-submit { display: none !important; }

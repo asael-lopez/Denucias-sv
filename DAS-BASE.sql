@@ -942,6 +942,20 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261204012947_DireccionAutomaticaDenuncia'
+)
+BEGIN
+    IF COL_LENGTH(N'[dbo].[Denuncias]', N'DireccionAutomatica') IS NULL
+        ALTER TABLE [dbo].[Denuncias] ADD [DireccionAutomatica] nvarchar(300) NULL;
+
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261204012947_DireccionAutomaticaDenuncia', N'10.0.0');
+END;
+COMMIT;
+GO
 
 /* ============================ DATOS ============================ */
 GO

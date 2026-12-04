@@ -115,6 +115,10 @@ Direcciones predeterminadas:
 
 Health check de la base de datos: `https://localhost:7100/health`
 
+### Ubicación de una denuncia
+
+Al seleccionar un punto del mapa o usar el GPS, el formulario intenta obtener una dirección aproximada mediante OpenStreetMap. La consulta puede tardar o no estar disponible; en ambos casos el ciudadano debe escribir la dirección exacta manualmente. El sistema guarda por separado ambas direcciones y las muestra al personal administrativo.
+
 ## Roles y permisos
 
 | Rol | Permisos |
